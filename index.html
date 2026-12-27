@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Min's OOTD</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 폰트: 레트로 도트 감성 + 깔끔한 한글 가독성 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DungGeunMo&family=Inter:wght@500;600;700;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FBF8F0',
+            parchment: '#F3ECD9',
+            ink: '#242938',
+            gold: '#E8B949',
+            goldDark: '#B98520',
+            accent: '#4F6D9A',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+            pixel: ['"DungGeunMo"', '"Noto Sans KR"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 레트로 도트 격자 배경 & 모바일 터치 최적화 */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #1D212B;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    /* 갤럭시 Z 폴드8 커버 화면(10:16) 비율 대응 프레임 */
+    #app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 440px;
+      margin: 0 auto;
+      background-color: #FBF8F0;
+      background-image:
+        linear-gradient(to right, rgba(36, 41, 56, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(36, 41, 56, 0.045) 1px, transparent 1px);
+      background-size: 16px 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+      #app-shell {
+        width: 416px;
+        height: min(657px, calc(100dvh - 24px));
+        border-radius: 26px;
+        border: 4px solid #242938;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    /* 도트 픽셀 아트 선명도 유지 */
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      shape-rendering: crispEdges;
+    }
+
+    /* 얇고 부드러운 커스텀 스크롤바 */
+    .soft-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(36, 41, 56, 0.25) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .soft-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: rgba(36, 41, 56, 0.25);
+      border-radius: 999px;
+    }
+
+    /* 체중 슬라이더 도트 스타일 */
+    input[type='range'].pixel-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #E8DFC8;
+      border: 2px solid #242938;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type='range'].pixel-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      background: #E8B949;
+      border: 2px solid #242938;
+      box-shadow: 2px 2px 0 #242938;
+      cursor: pointer;
+    }
+    input[type='range'].pixel-range::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      background: #E8B949;
+      border: 2px solid #242938;
+      box-shadow: 2px 2px 0 #242938;
+      cursor: pointer;
+    }
+
+    /* 캐릭터 살짝 숨 쉬는 미세 애니메이션 */
+    @keyframes idleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+    .animate-idle {
+      animation: idleBob 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- ==================== 상단 고정 헤더 ==================== -->
+    <header class="shrink-0 border-b-2 border-ink bg-parchment px-3.5 py-2 shadow-[0_2px_0_rgba(36,41,56,0.08)]">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border-2 border-ink bg-gold text-sm shadow-[2px_2px_0_#242938]">👔</span>
+          <div>
+            <h1 class="font-pixel text-[17px] leading-tight tracking-tight text-ink">Min's OOTD</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="header-sub-badge" class="rounded-lg border-2 border-ink bg-cream px-2 py-0.5 text-[10px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938]">
+            오늘의 OOTD
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 메인 탭 영역 ==================== -->
+    <main class="relative flex-1 overflow-hidden">
+
+      <!-- ======================================================== -->
+      <!-- TAB 1: 오늘의 OOTD (서울 7일 날씨 · 공휴일 · 상황별 1열 추천) -->
+      <!-- ======================================================== -->
+      <section id="tab-ootd" class="tab-panel flex h-full flex-col overflow-hidden">
+        <!-- 상단 고정 상황 & 날씨 컨트롤 -->
+        <div class="shrink-0 space-y-1.5 border-b-2 border-ink/20 bg-cream/95 px-3 py-2">
+          <!-- 1) 오늘 날짜 · 공휴일/주말 · 날씨 새로고침 / 모드 -->
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex min-w-0 items-center gap-1.5">
+              <span id="ootd-date-title" class="truncate text-[12px] font-black text-ink">12.27 (일)</span>
+              <span id="ootd-day-badge" class="shrink-0 rounded-md border border-ink bg-rose-100 px-1.5 py-0.5 text-[9.5px] font-extrabold text-rose-800">주말</span>
+              <span id="ootd-weather-source" class="truncate text-[9.5px] font-bold text-ink/55">서울 날씨 불러오는 중...</span>
+            </div>
+            <div class="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                id="btn-ootd-weather-mode"
+                class="rounded-lg border-2 border-ink bg-parchment px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5"
+                title="날씨 조건 전환 (자동 / 우천 / 맑음)"
+              >
+                자동날씨
+              </button>
+              <button
+                type="button"
+                id="btn-ootd-refresh-weather"
+                class="flex h-6 w-6 items-center justify-center rounded-lg border-2 border-ink bg-cream text-[11px] font-black text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5"
+                title="서울 실시간 날씨 새로고침"
+                aria-label="날씨 새로고침"
+              >
+                ↻
+              </button>
+            </div>
+          </div>
+
+          <!-- 2) 서울 이번 주 7일 날씨 가로 스트립 -->
+          <div id="ootd-week-strip" class="soft-scroll flex gap-1 overflow-x-auto pb-0.5">
+            <!-- JS로 7일 날씨 카드 렌더링 -->
+          </div>
+
+          <!-- 3) 상단 3가지 상황 탭 (비즈니스 / 캐주얼 / 액티비티) -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              data-ootd-sit="business"
+              class="ootd-sit-btn rounded-xl border-2 border-ink bg-cream py-1.5 text-center text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              💼 비즈니스
+            </button>
+            <button
+              type="button"
+              data-ootd-sit="casual"
+              class="ootd-sit-btn rounded-xl border-2 border-ink bg-cream py-1.5 text-center text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              ☕ 캐주얼
+            </button>
+            <button
+              type="button"
+              data-ootd-sit="activity"
+              class="ootd-sit-btn rounded-xl border-2 border-ink bg-cream py-1.5 text-center text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              🏕️ 액티비티
+            </button>
+          </div>
+
+          <!-- 4) 상황 요약 + 기준(별/점수) + 동률 랜덤 섞기 + 보유/전체 토글 -->
+          <div class="flex items-center justify-between gap-1.5 px-0.5">
+            <div id="ootd-summary-text" class="min-w-0 flex-1 truncate text-[10px] font-bold text-ink/75">
+              오늘 날씨·상황 기준 TOP 10
+            </div>
+            <div class="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                id="btn-ootd-sort-mode"
+                class="rounded-lg border-2 border-ink bg-parchment px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5"
+                title="정렬 기준 전환 (별 기준 / 점수 기준)"
+              >
+                ★별순
+              </button>
+              <button
+                type="button"
+                id="btn-ootd-shuffle"
+                class="rounded-lg border-2 border-ink bg-cream px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5"
+                title="동점 조합 다시 랜덤 섞기"
+              >
+                섞기
+              </button>
+              <button
+                type="button"
+                id="btn-ootd-owned-only"
+                class="rounded-lg border-2 border-ink bg-gold px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5"
+              >
+                보유
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 독립 스크롤: 한 줄 1개씩 추천 OOTD 카드 리스트 -->
+        <div id="ootd-list-container" class="soft-scroll flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5">
+          <!-- JS로 1열 OOTD 추천 카드 렌더링 -->
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 2: 나의 캐릭터 '민규' (스크롤 없는 원페이지 구성)         -->
+      <!-- ======================================================== -->
+      <section id="tab-character" class="tab-panel hidden h-full flex-col justify-between gap-2 overflow-hidden px-3 py-2.5">
+        <!-- 1) 캐릭터 스테이지 (머리 위 여백 최소화, 남은 공간에 맞춰 자동 확장) -->
+        <div class="flex min-h-0 flex-1 flex-col rounded-2xl border-2 border-ink bg-parchment/85 p-2.5 shadow-[3px_3px_0_#242938]">
+          <!-- 상단 프로필 키워드 바 -->
+          <div class="flex shrink-0 items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="font-pixel text-[15px] text-ink">민규</span>
+              <span class="rounded-md border border-ink/40 bg-cream px-1.5 py-0.5 text-[10px] font-bold text-ink">84년생</span>
+              <span class="rounded-md border border-ink/40 bg-cream px-1.5 py-0.5 text-[10px] font-bold text-ink">남자</span>
+              <span class="rounded-md border border-ink/40 bg-cream px-1.5 py-0.5 text-[10px] font-bold text-ink">183cm</span>
+            </div>
+            <span id="char-tier-badge" class="rounded-md border border-ink bg-gold/90 px-1.5 py-0.5 text-[10px] font-extrabold text-ink">
+              현재 92kg
+            </span>
+          </div>
+
+          <!-- 2D 도트 캐릭터 무대 -->
+          <div id="char-stage" class="relative mt-1.5 flex min-h-0 flex-1 flex-col items-center justify-end overflow-hidden rounded-xl border-2 border-ink/25 bg-cream px-2 pb-2 pt-1">
+            <!-- 미세한 바닥 타일 장식 -->
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-7 border-t border-ink/10 bg-parchment/60"></div>
+
+            <!-- 2D 도트 스프라이트 (머리 위 빈 공간 줄이도록 높이 최대 활용) -->
+            <svg
+              id="char-sprite"
+              viewBox="0 0 36 56"
+              class="pixel-art animate-idle relative z-10 h-full max-h-[215px] w-auto aspect-[36/56]"
+              aria-label="민규 2D 도트 캐릭터"
+            ></svg>
+
+            <!-- 발밑 그림자 (체중에 따라 폭 가변) -->
+            <div id="char-shadow" class="relative z-0 -mt-1 h-2.5 w-[76px] rounded-full bg-ink/20 transition-all duration-200"></div>
+          </div>
+        </div>
+
+        <!-- 2) 스타일 옵션 1줄 간소화 (턱수염 ON/OFF · 80s 선글라스 ON/OFF) -->
+        <div class="grid shrink-0 grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="btn-toggle-beard"
+            class="flex items-center justify-between rounded-xl border-2 border-ink bg-cream px-2.5 py-2 shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+          >
+            <div class="text-left">
+              <div class="text-[11.5px] font-extrabold leading-tight text-ink">🧔 턱수염</div>
+              <div class="text-[9.5px] font-bold text-ink/60">깔끔 다듬기</div>
+            </div>
+            <span id="beard-pill" class="rounded-lg border border-ink px-2 py-0.5 text-[10px] font-black">OFF</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-sunglasses"
+            class="flex items-center justify-between rounded-xl border-2 border-ink bg-cream px-2.5 py-2 shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+          >
+            <div class="text-left">
+              <div class="text-[11.5px] font-extrabold leading-tight text-ink">🕶️ 선글라스</div>
+              <div class="text-[9.5px] font-bold text-ink/60">80s 연갈색</div>
+            </div>
+            <span id="sunglasses-pill" class="rounded-lg border border-ink px-2 py-0.5 text-[10px] font-black">OFF</span>
+          </button>
+        </div>
+
+        <!-- 3) 몸무게 시뮬레이션 (96kg -> 92kg -> 84kg) -->
+        <div class="shrink-0 rounded-2xl border-2 border-ink bg-cream p-2.5 shadow-[3px_3px_0_#242938]">
+          <div class="mb-1.5 flex items-baseline justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[12px] font-black text-ink">⚖️ 몸무게</span>
+              <span id="weight-display" class="font-pixel text-[17px] text-accent">92kg</span>
+            </div>
+            <span id="weight-stats-line" class="text-[10px] font-bold text-ink/70">BMI 27.5 · 목표 33%</span>
+          </div>
+
+          <!-- 슬라이더 -->
+          <input
+            id="weight-slider"
+            type="range"
+            min="84"
+            max="96"
+            step="1"
+            value="92"
+            class="pixel-range"
+            aria-label="몸무게 조절"
+          />
+
+          <!-- 다이어트 진행률 바 -->
+          <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full border border-ink/40 bg-parchment">
+            <div id="weight-progress-bar" class="h-full bg-gold transition-all duration-200" style="width: 33%"></div>
+          </div>
+
+          <!-- 빠른 프리셋 4버튼 -->
+          <div class="mt-2 grid grid-cols-4 gap-1.5">
+            <button type="button" data-weight="96" class="weight-preset-btn rounded-lg border-2 border-ink bg-parchment py-1 text-[10px] font-extrabold text-ink active:translate-y-0.5">
+              96 시작
+            </button>
+            <button type="button" data-weight="92" class="weight-preset-btn rounded-lg border-2 border-ink bg-gold py-1 text-[10px] font-extrabold text-ink active:translate-y-0.5">
+              92 현재
+            </button>
+            <button type="button" data-weight="88" class="weight-preset-btn rounded-lg border-2 border-ink bg-parchment py-1 text-[10px] font-extrabold text-ink active:translate-y-0.5">
+              88 중간
+            </button>
+            <button type="button" data-weight="84" class="weight-preset-btn rounded-lg border-2 border-ink bg-parchment py-1 text-[10px] font-extrabold text-ink active:translate-y-0.5">
+              84 목표
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 3: 보유 ITEM (상단 카테고리 고정 + 하단 도트 리스트)      -->
+      <!-- ======================================================== -->
+      <section id="tab-item" class="tab-panel hidden h-full flex-col overflow-hidden">
+        <!-- 상단 고정: 상의 / 하의 / 신발 버튼 -->
+        <div class="shrink-0 border-b-2 border-ink/20 bg-cream/95 px-3 py-2">
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              data-cat="top"
+              class="item-cat-btn rounded-xl border-2 border-ink bg-gold py-2 text-center text-[12px] font-extrabold text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              👕 상의 <span class="text-[10px] opacity-80">(10)</span>
+            </button>
+            <button
+              type="button"
+              data-cat="bottom"
+              class="item-cat-btn rounded-xl border-2 border-ink bg-cream py-2 text-center text-[12px] font-extrabold text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              👖 하의 <span class="text-[10px] opacity-80">(6)</span>
+            </button>
+            <button
+              type="button"
+              data-cat="shoe"
+              class="item-cat-btn rounded-xl border-2 border-ink bg-cream py-2 text-center text-[12px] font-extrabold text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              👟 신발 <span class="text-[10px] opacity-80">(3)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 하단 독립 스크롤: 선택 카테고리 보유 아이템 목록 -->
+        <div id="item-list-container" class="soft-scroll flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5">
+          <!-- JS로 보유 ITEM 카드 렌더링 -->
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 4: 전체 조합 (다중 필터 + 2열 162가지 베이스 별점 갤러리) -->
+      <!-- ======================================================== -->
+      <section id="tab-combo" class="tab-panel hidden h-full flex-col overflow-hidden">
+        <!-- 상단 고정: 상의 / 하의 / 신발 다중 필터 바 -->
+        <div class="shrink-0 space-y-1.5 border-b-2 border-ink/20 bg-cream/95 px-3 py-2">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              data-combo-cat="top"
+              class="combo-cat-btn rounded-xl border-2 border-ink bg-cream px-1.5 py-1.5 text-center shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              <div class="text-[11px] font-extrabold text-ink">👕 상의 ▾</div>
+              <div id="combo-cat-sub-top" class="truncate text-[9.5px] font-bold text-ink/60">전체 (9)</div>
+            </button>
+            <button
+              type="button"
+              data-combo-cat="bottom"
+              class="combo-cat-btn rounded-xl border-2 border-ink bg-cream px-1.5 py-1.5 text-center shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              <div class="text-[11px] font-extrabold text-ink">👖 하의 ▾</div>
+              <div id="combo-cat-sub-bottom" class="truncate text-[9.5px] font-bold text-ink/60">전체 (6)</div>
+            </button>
+            <button
+              type="button"
+              data-combo-cat="shoe"
+              class="combo-cat-btn rounded-xl border-2 border-ink bg-cream px-1.5 py-1.5 text-center shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+            >
+              <div class="text-[11px] font-extrabold text-ink">👟 신발 ▾</div>
+              <div id="combo-cat-sub-shoe" class="truncate text-[9.5px] font-bold text-ink/60">전체 (3)</div>
+            </button>
+          </div>
+
+          <!-- 다중 선택 필터 드로어 (카테고리 버튼 클릭 시 열림) -->
+          <div id="combo-filter-drawer" class="hidden rounded-xl border-2 border-ink bg-parchment/95 p-2 shadow-[2px_2px_0_#242938]">
+            <div class="mb-1.5 flex items-center justify-between gap-2">
+              <span id="combo-filter-drawer-title" class="text-[10.5px] font-black text-ink">상의 다중 선택</span>
+              <button
+                type="button"
+                id="btn-combo-drawer-close"
+                class="rounded-md border border-ink bg-cream px-2 py-0.5 text-[9.5px] font-black text-ink active:translate-y-0.5"
+              >
+                완료 ▲
+              </button>
+            </div>
+            <div id="combo-filter-options" class="soft-scroll grid max-h-[145px] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
+              <!-- JS로 보유 아이템 다중 선택 옵션 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 조합 개수 요약 + 필터 초기화 / 추천순 정렬 버튼 -->
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <div id="combo-summary-text" class="truncate text-[10px] font-bold text-ink/75">
+              전체 162조합(베이스) · 터치해 상황별 별점
+            </div>
+            <div class="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-combo-reset"
+                class="hidden rounded-lg border border-ink/50 bg-parchment px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink active:translate-y-0.5"
+              >
+                초기화
+              </button>
+              <button
+                type="button"
+                id="btn-combo-sort"
+                class="rounded-lg border-2 border-ink bg-gold px-2 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5"
+              >
+                추천순
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 독립 스크롤: 한 줄 2개씩 전체 2D 도트 조합 그리드 -->
+        <div id="combo-grid-container" class="soft-scroll flex-1 overflow-y-auto px-3 py-2.5">
+          <div id="combo-grid" class="grid grid-cols-2 gap-2.5">
+            <!-- JS로 2열 조합 카드 렌더링 -->
+          </div>
+          <div id="combo-load-more-wrap" class="mt-3 hidden text-center">
+            <button
+              type="button"
+              id="btn-combo-load-more"
+              class="rounded-xl border-2 border-ink bg-parchment px-4 py-1.5 text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#242938] active:translate-y-0.5"
+            >
+              더 보기
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 하단 고정 4탭 네비게이션 ==================== -->
+    <nav class="shrink-0 border-t-2 border-ink bg-parchment px-2 py-1.5">
+      <div class="grid grid-cols-4 gap-1.5">
+        <button
+          type="button"
+          data-tab="ootd"
+          class="nav-btn flex flex-col items-center justify-center rounded-xl border-2 border-ink bg-gold py-1.5 text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5"
+        >
+          <span class="text-[14px] leading-none">🌤️</span>
+          <span class="mt-0.5 text-[10px] font-black leading-none">OOTD</span>
+        </button>
+        <button
+          type="button"
+          data-tab="character"
+          class="nav-btn flex flex-col items-center justify-center rounded-xl border-2 border-transparent bg-cream/70 py-1.5 text-ink/70 transition active:translate-y-0.5"
+        >
+          <span class="text-[14px] leading-none">🧑</span>
+          <span class="mt-0.5 text-[10px] font-black leading-none">캐릭터</span>
+        </button>
+        <button
+          type="button"
+          data-tab="item"
+          class="nav-btn flex flex-col items-center justify-center rounded-xl border-2 border-transparent bg-cream/70 py-1.5 text-ink/70 transition active:translate-y-0.5"
+        >
+          <span class="text-[14px] leading-none">👕</span>
+          <span class="mt-0.5 text-[10px] font-black leading-none">ITEM</span>
+        </button>
+        <button
+          type="button"
+          data-tab="combo"
+          class="nav-btn flex flex-col items-center justify-center rounded-xl border-2 border-transparent bg-cream/70 py-1.5 text-ink/70 transition active:translate-y-0.5"
+        >
+          <span class="text-[14px] leading-none">🧩</span>
+          <span class="mt-0.5 text-[10px] font-black leading-none">조합</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== 민규 피팅룸 & 상황별 별점 상세 모달 ==================== -->
+    <div id="fitting-modal" class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-3 opacity-0 transition-opacity duration-150">
+      <div id="fitting-backdrop" class="absolute inset-0"></div>
+      <div class="relative z-10 flex max-h-[92dvh] w-full max-w-[390px] flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-[5px_5px_0_#242938]">
+        <!-- 모달 헤더 -->
+        <div class="flex shrink-0 items-center justify-between border-b-2 border-ink bg-parchment px-3 py-2">
+          <span class="font-pixel text-[14px] text-ink">✨ 민규 피팅 디테일</span>
+          <button
+            type="button"
+            id="btn-fitting-close"
+            class="rounded-lg border-2 border-ink bg-cream px-2 py-0.5 text-[11px] font-black text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5"
+          >
+            닫기 ✕
+          </button>
+        </div>
+
+        <!-- 선택 시 상단 1줄 요약 바 (별점 · 워드 · 한 줄 특징) -->
+        <div id="fitting-combo-bar" class="flex shrink-0 items-center gap-1.5 border-b border-ink/20 bg-gold/25 px-3 py-1.5">
+          <span id="fitting-bar-stars" class="shrink-0 text-[11px] font-black tracking-tighter text-amber-600">★★★★★</span>
+          <span id="fitting-bar-word" class="shrink-0 rounded-md border border-ink bg-gold px-1.5 py-0.5 text-[10px] font-black text-ink">정석</span>
+          <span id="fitting-bar-desc" class="truncate text-[10.5px] font-bold text-ink/85">깔끔한 컬러와 재질 밸런스</span>
+        </div>
+
+        <!-- 모달 스크롤 본문 -->
+        <div class="soft-scroll flex-1 space-y-2.5 overflow-y-auto p-3">
+          <!-- 대형 2D 도트 피팅 무대 -->
+          <div class="relative flex flex-col items-center justify-end rounded-xl border-2 border-ink/25 bg-parchment/45 pb-2.5 pt-2">
+            <svg
+              id="fitting-sprite"
+              viewBox="0 0 36 56"
+              class="pixel-art animate-idle relative z-10 h-[156px] w-auto aspect-[36/56]"
+              aria-label="민규 피팅 모습"
+            ></svg>
+            <div id="fitting-shadow" class="relative z-0 -mt-1 h-2.5 w-[76px] rounded-full bg-ink/20"></div>
+          </div>
+
+          <!-- 컬러 매칭 & 재질 궁합 베이스 점수 요약 -->
+          <div id="fitting-metrics-box" class="rounded-xl border-2 border-ink/25 bg-parchment/60 p-2">
+            <div class="flex items-center justify-between gap-1 text-[10px] font-extrabold text-ink">
+              <span>🎨 컬러 <strong id="fitting-color-score" class="text-accent">92</strong></span>
+              <span>🧵 재질 <strong id="fitting-material-score" class="text-emerald-700">90</strong></span>
+              <span class="rounded-md border border-ink/25 bg-cream px-1.5 py-0.5">⚖️ 베이스 <strong id="fitting-base-score" class="text-ink">91</strong>점</span>
+            </div>
+            <p id="fitting-metric-note" class="mt-1 text-[10px] font-medium leading-snug text-ink/75">
+              상·하의 배색과 원단 질감이 안정적으로 어우러집니다.
+            </p>
+          </div>
+
+          <!-- 상황별 별점 & 점수 디테일 (비즈니스 / 캐주얼 / 액티비티 3종) -->
+          <div>
+            <div class="mb-1 flex items-center justify-between">
+              <span class="text-[10.5px] font-black text-ink/80">📌 상황별 별점 · 점수 디테일</span>
+              <span class="text-[9px] font-bold text-ink/55">기본(날씨제외) · 3영역 통합별</span>
+            </div>
+            <div id="fitting-sit-grid" class="grid grid-cols-3 gap-1.5">
+              <!-- JS로 3개 상황 별점·점수 카드 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 착용 아이템 3종 정보 -->
+          <div id="fitting-outfit-list" class="space-y-1.5">
+            <!-- JS로 상의·하의·신발 행 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 하단 토스트 알림 ==================== -->
+    <div
+      id="toast"
+      class="pointer-events-none fixed bottom-16 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-ink bg-ink px-3.5 py-1.5 text-[11px] font-bold text-cream opacity-0 shadow-[3px_3px_0_rgba(0,0,0,0.25)] transition-opacity duration-200"
+    ></div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. 전역 상태 & 스토리지 관리
+       ========================================================================= */
+    const STORAGE_KEY = 'mins_ootd_state_v2';
+    const LEGACY_STORAGE_KEY = 'mingyu_ootd_state_v1';
+    const WEATHER_CACHE_KEY = 'mins_ootd_seoul_weather_v1';
+
+    const DEFAULT_STATE = {
+      activeTab: 'ootd',
+      character: {
+        weight: 92,
+        beard: false,
+        sunglasses: false,
+      },
+      itemCat: 'top',
+      combo: {
+        activeDrawer: null, // 'top' | 'bottom' | 'shoe' | null
+        selectedTops: [],
+        selectedBottoms: [],
+        selectedShoes: [],
+        sortBy: 'rating', // 'rating' | 'default'
+      },
+      ootd: {
+        selectedDayIdx: 0,
+        situation: null, // null이면 오늘 휴일 여부에 따라 자동 결정
+        weatherOverride: 'auto', // 'auto' | 'wet' | 'clear'
+        ownedOnly: true, // 첫 화면 기본값: 보유
+        sortBy: 'stars', // 'stars' (별 기준) | 'score' (점수 기준)
+      },
+    };
+
+    let appState = loadState();
+    let expandedItemId = null;
+    let comboFilteredCache = [];
+    let comboRenderedCount = 0;
+    const COMBO_BATCH_SIZE = 24;
+
+    /** 저장된 설정 불러오기 (구버전 캐릭터 설정 마이그레이션 포함) */
+    function loadState() {
+      const state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.character) {
+            state.character.weight = clamp(Number(parsed.character.weight) || 92, 84, 96);
+            state.character.beard = Boolean(parsed.character.beard);
+            state.character.sunglasses = Boolean(parsed.character.sunglasses);
+          }
+          if (parsed.ootd && typeof parsed.ootd.ownedOnly === 'boolean') {
+            state.ootd.ownedOnly = parsed.ootd.ownedOnly;
+          }
+          if (parsed.ootd && (parsed.ootd.sortBy === 'stars' || parsed.ootd.sortBy === 'score')) {
+            state.ootd.sortBy = parsed.ootd.sortBy;
+          }
+          return state;
+        }
+        // 이전 버전에서 저장한 민규 캐릭터 설정이 있으면 자연스럽게 이어받기
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          if (legacy.character) {
+            state.character.weight = clamp(Number(legacy.character.weight) || 92, 84, 96);
+            state.character.beard = Boolean(legacy.character.beard);
+            state.character.sunglasses = Boolean(legacy.character.sunglasses);
+          }
+        }
+      } catch (e) {
+        console.warn('상태 불러오기 실패:', e);
+      }
+      return state;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            character: appState.character,
+            ootd: {
+              ownedOnly: appState.ootd.ownedOnly,
+              sortBy: appState.ootd.sortBy,
+            },
+          })
+        );
+      } catch (e) {
+        console.warn('상태 저장 실패:', e);
+      }
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    /* =========================================================================
+       2. 보유 아이템 마스터 데이터 (실물 특징 · 컬러 · 재질 · 상황별 고유 포인트)
+       ========================================================================= */
+    const ITEMS = {
+      top: [
+        {
+          id: 'top_tbd',
+          code: '상의_TBD',
+          name: '반팔티',
+          shortName: '반팔티',
+          brand: '노브랜드',
+          usage: '캐주얼',
+          size: 'XL',
+          color: '화이트(다양)',
+          colorKey: 'white',
+          materialKey: 'cotton_tee',
+          materialLabel: '면 티셔츠',
+          styleType: 'short_tee',
+          seasons: ['summer'],
+          sitPoints: { business: 25, casual: 82, activity: 95 },
+          purchased: '-',
+          price: '-',
+          durability: null,
+          freq: '-',
+          feature: '다양하게 항상 있음 (라운드 크루넥)',
+          note: '',
+          idealUse: '여름 주말·일상',
+          qty: 1,
+          planned: false,
+          palette: { main: '#FFFFFF', shade: '#DCE1EA', hi: '#FFFFFF', line: '#242938' },
+        },
+        {
+          id: 'top_482415',
+          code: '상의_482415',
+          name: '슈퍼논아이론저지셔츠(레귤러칼라)',
+          shortName: '블루 셔츠',
+          brand: '유니클로',
+          usage: '비즈니스',
+          size: 'XXL',
+          color: '블루 (64)',
+          colorKey: 'sky',
+          materialKey: 'jersey_shirt',
+          materialLabel: '저지 드레스셔츠',
+          styleType: 'shirt_regular',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 94, casual: 78, activity: 38 },
+          purchased: '26.08',
+          price: '39,900',
+          durability: 90,
+          freq: '0.25',
+          feature: '(64) 부드러운 스카이블루 저지 원단',
+          note: '',
+          idealUse: '비즈니스 출근',
+          qty: 1,
+          planned: false,
+          palette: { main: '#9EC5E8', shade: '#73A2CF', hi: '#C3DDF4', line: '#242938' },
+        },
+        {
+          id: 'top_482424',
+          code: '상의_482424',
+          name: '슈퍼논아이론저지셔츠(레귤러칼라)',
+          shortName: '스트라이프',
+          brand: '유니클로',
+          usage: '비즈니스',
+          size: 'XXL',
+          color: '블루 스트라이프 (66)',
+          colorKey: 'stripe',
+          materialKey: 'jersey_shirt',
+          materialLabel: '저지 스트라이프',
+          styleType: 'shirt_stripe',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 92, casual: 84, activity: 38 },
+          purchased: '26.08',
+          price: '39,900',
+          durability: 90,
+          freq: '0.25',
+          feature: '화이트 & 블루 세로 스트라이프 (66)',
+          note: '',
+          idealUse: '비즈니스·스마트캐주얼',
+          qty: 1,
+          planned: false,
+          palette: { main: '#F4F7FB', shade: '#C5D8EE', stripe: '#5E8EC2', line: '#242938' },
+        },
+        {
+          id: 'top_489692',
+          code: '상의_489692',
+          name: '슈퍼논아이론셔츠(세미와이드칼라)',
+          shortName: '화이트 셔츠',
+          brand: '유니클로',
+          usage: '비즈니스',
+          size: 'XL',
+          color: '화이트',
+          colorKey: 'white',
+          materialKey: 'poplin_shirt',
+          materialLabel: '논아이론 드레스셔츠',
+          styleType: 'shirt_semiwide',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 98, casual: 74, activity: 30 },
+          purchased: '26.12',
+          price: '39,900',
+          durability: 90,
+          freq: '0.25',
+          feature: '세미와이드칼라 · 동일 모델 2장 보유',
+          note: '2장 보유',
+          idealUse: '비즈니스 핵심 정석',
+          qty: 2,
+          planned: false,
+          palette: { main: '#FAFBFD', shade: '#D9DFEA', hi: '#FFFFFF', line: '#242938' },
+        },
+        {
+          id: 'top_6112_w',
+          code: '상의_61126000008',
+          name: '서프 니트 재킷 티셔츠',
+          shortName: '서프 화이트',
+          brand: '유나이티드 애로우',
+          usage: '캐주얼',
+          size: 'XL',
+          color: '화이트',
+          colorKey: 'white',
+          materialKey: 'surf_knit',
+          materialLabel: '서프니트 격자조직',
+          styleType: 'surf_knit',
+          seasons: ['spring_fall', 'winter'],
+          sitPoints: { business: 78, casual: 94, activity: 78 },
+          purchased: '26.12',
+          price: '36,600(65,400)',
+          durability: 90,
+          freq: '0.5',
+          feature: '라운드티 · 하이백 넥 · 미세 격자 조직',
+          note: '',
+          idealUse: '오피스 캐주얼·일상',
+          qty: 1,
+          planned: false,
+          palette: { main: '#F7F5EE', shade: '#DDD9CE', tex: '#E5E1D6', line: '#242938' },
+        },
+        {
+          id: 'top_6112_lg',
+          code: '상의_61126000008',
+          name: '서프 니트 재킷 티셔츠',
+          shortName: '서프 연회색',
+          brand: '유나이티드 애로우',
+          usage: '캐주얼',
+          size: 'XL',
+          color: '연회색',
+          colorKey: 'lt_gray',
+          materialKey: 'surf_knit',
+          materialLabel: '서프니트 격자조직',
+          styleType: 'surf_knit',
+          seasons: ['spring_fall', 'winter'],
+          sitPoints: { business: 76, casual: 92, activity: 78 },
+          purchased: '26.12',
+          price: '36,600(65,400)',
+          durability: 90,
+          freq: '0.5',
+          feature: '라운드티 · 하이백 넥 · 차분한 연회색',
+          note: '',
+          idealUse: '오피스 캐주얼·일상',
+          qty: 1,
+          planned: false,
+          palette: { main: '#CFD4DC', shade: '#ABB2BD', tex: '#BDC3CC', line: '#242938' },
+        },
+        {
+          id: 'top_6112_mc',
+          code: '상의_61126000008',
+          name: '서프 니트 재킷 티셔츠',
+          shortName: '서프 모카',
+          brand: '유나이티드 애로우',
+          usage: '캐주얼',
+          size: 'XL',
+          color: '모카',
+          colorKey: 'mocha',
+          materialKey: 'surf_knit',
+          materialLabel: '서프니트 격자조직',
+          styleType: 'surf_knit',
+          seasons: ['spring_fall', 'winter'],
+          sitPoints: { business: 75, casual: 94, activity: 80 },
+          purchased: '26.12',
+          price: '36,600(65,400)',
+          durability: 90,
+          freq: '0.5',
+          feature: '라운드티 · 하이백 넥 · 따뜻한 모카톤',
+          note: '',
+          idealUse: '가을·겨울 캐주얼',
+          qty: 1,
+          planned: false,
+          palette: { main: '#8E735B', shade: '#6F5742', tex: '#7E644D', line: '#242938' },
+        },
+        {
+          id: 'top_6212_db',
+          code: '상의_62126000072',
+          name: '샤이니 펄 니트 루즈핏 티셔츠',
+          shortName: '펄 다크브라운',
+          brand: '유나이티드 애로우',
+          usage: '캐주얼',
+          size: 'XL',
+          color: '다크 브라운',
+          colorKey: 'dk_brown',
+          materialKey: 'pearl_knit',
+          materialLabel: '광택 펄니트 루즈핏',
+          styleType: 'pearl_knit',
+          seasons: ['spring_fall', 'winter'],
+          sitPoints: { business: 72, casual: 96, activity: 82 },
+          purchased: '26.12',
+          price: '36,600(65,400)',
+          durability: 90,
+          freq: '0.5',
+          feature: '라운드티 · 하단 사이드 오픈 · 은은한 광택',
+          note: '',
+          idealUse: '고급 캐주얼·주말',
+          qty: 1,
+          planned: false,
+          palette: { main: '#4E392E', shade: '#36261E', hi: '#674D3F', line: '#242938' },
+        },
+        {
+          id: 'top_6212_nv',
+          code: '상의_62126000072',
+          name: '샤이니 펄 니트 루즈핏 티셔츠',
+          shortName: '펄 네이비',
+          brand: '유나이티드 애로우',
+          usage: '캐주얼',
+          size: 'XL',
+          color: '네이비',
+          colorKey: 'navy',
+          materialKey: 'pearl_knit',
+          materialLabel: '광택 펄니트 루즈핏',
+          styleType: 'pearl_knit',
+          seasons: ['spring_fall', 'winter'],
+          sitPoints: { business: 76, casual: 95, activity: 82 },
+          purchased: '26.12',
+          price: '36,600(65,400)',
+          durability: 90,
+          freq: '0.5',
+          feature: '라운드티 · 하단 사이드 오픈 · 은은한 광택',
+          note: '',
+          idealUse: '고급 캐주얼·출근',
+          qty: 1,
+          planned: false,
+          palette: { main: '#2B3A55', shade: '#1E2A3F', hi: '#3C5073', line: '#242938' },
+        },
+      ],
+      bottom: [
+        {
+          id: 'bot_blk',
+          code: '바지_490558',
+          name: '감탄팬츠',
+          shortName: '감탄 블랙',
+          brand: '유니클로',
+          usage: '비즈니스',
+          size: '91',
+          color: '블랙',
+          colorKey: 'black',
+          materialKey: 'kando_slacks',
+          materialLabel: '기능성 슬랙스',
+          styleType: 'slacks',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 96, casual: 86, activity: 48 },
+          purchased: '-',
+          price: '49,900',
+          durability: 50,
+          freq: '2 > 1',
+          feature: '76cm · 경량 신축 센터 주름',
+          note: '',
+          idealUse: '출근 1~2일',
+          planned: false,
+          palette: { main: '#2B303A', shade: '#1C2027', hi: '#3D4452', line: '#15181E' },
+        },
+        {
+          id: 'bot_dg',
+          code: '바지_490558',
+          name: '감탄팬츠',
+          shortName: '감탄 다크그레이',
+          brand: '유니클로',
+          usage: '비즈니스',
+          size: '91',
+          color: '다크그레이',
+          colorKey: 'dk_gray',
+          materialKey: 'kando_slacks',
+          materialLabel: '기능성 슬랙스',
+          styleType: 'slacks',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 96, casual: 88, activity: 48 },
+          purchased: '-',
+          price: '39,900(49,900)',
+          durability: 90,
+          freq: '3 > 1',
+          feature: '76cm · 경량 신축 센터 주름',
+          note: '',
+          idealUse: '출근 1~2일',
+          planned: false,
+          palette: { main: '#535A66', shade: '#3D434D', hi: '#6A7280', line: '#242938' },
+        },
+        {
+          id: 'bot_gr',
+          code: '바지_490558',
+          name: '감탄팬츠',
+          shortName: '감탄 그레이',
+          brand: '유니클로',
+          usage: '비즈니스',
+          size: '-',
+          color: '그레이',
+          colorKey: 'gray',
+          materialKey: 'kando_slacks',
+          materialLabel: '기능성 슬랙스',
+          styleType: 'slacks',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 92, casual: 90, activity: 50 },
+          purchased: '-',
+          price: '49,900',
+          durability: 100,
+          freq: '1',
+          feature: '76cm · 산뜻한 미디엄 그레이',
+          note: '구매 예정',
+          idealUse: '출근 1~2일',
+          planned: true,
+          palette: { main: '#8E96A3', shade: '#727A87', hi: '#A7AEBA', line: '#242938' },
+        },
+        {
+          id: 'bot_nv',
+          code: '바지_490558',
+          name: '감탄팬츠',
+          shortName: '감탄 네이비',
+          brand: '유니클로',
+          usage: '비즈니스',
+          size: '-',
+          color: '네이비',
+          colorKey: 'navy',
+          materialKey: 'kando_slacks',
+          materialLabel: '기능성 슬랙스',
+          styleType: 'slacks',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 98, casual: 86, activity: 48 },
+          purchased: '-',
+          price: '49,900',
+          durability: 100,
+          freq: '1',
+          feature: '76cm · 비즈니스 정석 네이비',
+          note: '구매 예정',
+          idealUse: '출근 1~2일',
+          planned: true,
+          palette: { main: '#2E3F5E', shade: '#202E47', hi: '#3F557D', line: '#182235' },
+        },
+        {
+          id: 'bot_cargo',
+          code: '바지_492574',
+          name: '와이드카고팬츠',
+          shortName: '와이드 카고',
+          brand: '유니클로',
+          usage: '캐주얼',
+          size: 'XL',
+          color: '다크 그린',
+          colorKey: 'dk_green',
+          materialKey: 'wide_cargo',
+          materialLabel: '코튼나일론 카고',
+          styleType: 'cargo',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 42, casual: 80, activity: 92 },
+          purchased: '26.12',
+          price: '19,900(29,900)',
+          durability: 90,
+          freq: '2',
+          feature: '와이드 실루엣 · 대형 측면 카고 포켓',
+          note: '',
+          idealUse: '출근 0~1일, 주말 1~2일',
+          planned: false,
+          palette: { main: '#4C5B44', shade: '#374331', hi: '#617357', line: '#242938' },
+        },
+        {
+          id: 'bot_warm',
+          code: '바지_487261',
+          name: '웜이지팬츠',
+          shortName: '웜이지 팬츠',
+          brand: '유니클로',
+          usage: '액티비티',
+          size: 'XL',
+          color: '다크 그린',
+          colorKey: 'dk_green',
+          materialKey: 'warm_fleece',
+          materialLabel: '기모 방풍 웜이지',
+          styleType: 'warm_easy',
+          seasons: ['winter'],
+          sitPoints: { business: 25, casual: 62, activity: 98 },
+          purchased: '26.12',
+          price: '39,900(59,900)',
+          durability: 90,
+          freq: '1',
+          feature: '플리스 기모 안감 · 웨빙 버클 벨트 · 테이퍼드',
+          note: '',
+          idealUse: '주말 1~2일, 겨울 실외 전용',
+          planned: false,
+          palette: { main: '#3D4B3A', shade: '#2B3629', hi: '#50614D', line: '#1D241C' },
+        },
+      ],
+      shoe: [
+        {
+          id: 'shoe_031',
+          code: '신발_031',
+          name: 'USA 가르자(슬립인스)',
+          shortName: '031 가르자',
+          brand: '스케쳐스',
+          usage: '비즈니스',
+          size: '-',
+          color: '초콜렛',
+          colorKey: 'chocolate',
+          materialKey: 'suede_loafer',
+          materialLabel: '초콜렛 로퍼(우천주의)',
+          styleType: 'loafer',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 98, casual: 82, activity: 28 },
+          purchased: '27.01',
+          price: '(169,000)',
+          durability: 100,
+          freq: '5 > 3',
+          feature: '아치메모리 · 굽 4.5cm · 305g · 페니로퍼형',
+          note: '구매 예정',
+          idealUse: '비즈니스 오피스 메인',
+          planned: true,
+          wetSensitive: true,
+          palette: { main: '#5D3B28', shade: '#3F271A', hi: '#7A513A', sole: '#22252E' },
+        },
+        {
+          id: 'shoe_061',
+          code: '신발_061',
+          name: '고워크 아치핏 2.0(슬립인스)',
+          shortName: '061 고워크',
+          brand: '스케쳐스',
+          usage: '캐주얼',
+          size: '-',
+          color: '블랙',
+          colorKey: 'black',
+          materialKey: 'archfit_walk',
+          materialLabel: '올블랙 슬립인스',
+          styleType: 'walk_black',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 86, casual: 95, activity: 76 },
+          purchased: '27.02',
+          price: '(149,000)',
+          durability: 100,
+          freq: '2',
+          feature: '아치메모리 · 굽 4.5cm · 332g · 전천후 블랙',
+          note: '구매 예정',
+          idealUse: '우천·외근·캐주얼 만능',
+          planned: true,
+          wetSensitive: false,
+          palette: { main: '#2B2F3A', shade: '#1A1D24', hi: '#454B5C', sole: '#181A20' },
+        },
+        {
+          id: 'shoe_051',
+          code: '신발_051',
+          name: '맥스쿠셔닝 아치핏 2.0(슬립인스)',
+          shortName: '051 맥스쿠셔닝',
+          brand: '스케쳐스',
+          usage: '액티비티',
+          size: '280',
+          color: '블랙',
+          colorKey: 'black',
+          materialKey: 'max_cushion',
+          materialLabel: '5cm 청키 쿠셔닝',
+          styleType: 'max_chunky',
+          seasons: ['spring_fall', 'summer', 'winter'],
+          sitPoints: { business: 60, casual: 84, activity: 98 },
+          purchased: '26.08',
+          price: '117,810(154,000)',
+          durability: 60,
+          freq: '7 > 2',
+          feature: '아치핏 · 굽 5cm · 315g · 맥스 쿠셔닝 솔',
+          note: '1년 이내 수리 필요',
+          idealUse: '주말·캠핑·액티비티 전담',
+          planned: false,
+          repairNeeded: true,
+          wetSensitive: false,
+          palette: { main: '#262A34', shade: '#16181F', hi: '#4B5263', sole: '#343A47' },
+        },
+      ],
+    };
+
+    const ITEM_MAP = {};
+    ['top', 'bottom', 'shoe'].forEach((cat) => {
+      ITEMS[cat].forEach((item) => {
+        ITEM_MAP[item.id] = { ...item, category: cat };
+      });
+    });
+
+    /* =========================================================================
+       3. 2D 도트 SVG 렌더링 엔진 (캐릭터 '민규' + 보유 의류·신발 아이콘)
+       ========================================================================= */
+    const SKIN_PALETTE = {
+      skin: '#F3C8A6',
+      skinShade: '#DDA780',
+      skinHi: '#FADCC4',
+      hair: '#22242C',
+      hairHi: '#393D4A',
+      eye: '#1D1E26',
+      beard: '#3A3431',
+      beardLight: '#5C504A',
+      sunglassFrame: '#A67C46',
+      sunglassLens: '#B8895C',
+      sunglassHi: '#D8B188',
+      outline: '#242938',
+    };
+
+    /** 체중(84~96kg) 4단계 체형 티어 계산 */
+    function getBodyTier(weight) {
+      if (weight >= 95) {
+        return { id: 0, label: '시작 95~96kg', jawWide: true, torsoHalf: 7, bellyBump: 1, legW: 4, shadowW: 86 };
+      }
+      if (weight >= 90) {
+        return { id: 1, label: '현재 90~94kg', jawWide: true, torsoHalf: 6, bellyBump: 1, legW: 4, shadowW: 78 };
+      }
+      if (weight >= 86) {
+        return { id: 2, label: '감량 86~89kg', jawWide: false, torsoHalf: 6, bellyBump: 0, legW: 3, shadowW: 72 };
+      }
+      return { id: 3, label: '목표 84~85kg', jawWide: false, torsoHalf: 5, bellyBump: 0, legW: 3, shadowW: 66 };
+    }
+
+    /** 픽셀 사각형 문자열 헬퍼 */
+    function px(x, y, w, h, fill, opacity = 1) {
+      if (opacity < 1) {
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" fill-opacity="${opacity}" />`;
+      }
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" />`;
+    }
+
+    /**
+     * 민규 2D 도트 전신 캐릭터 SVG 내부 마크업 생성 (viewBox 0 0 36 56)
+     * @param {{ weight: number, beard: boolean, sunglasses: boolean }} opts
+     * @param {{ top?: object, bottom?: object, shoe?: object } | null} outfit
+     */
+    function buildMingyuPixelSVG(opts, outfit = null) {
+      const tier = getBodyTier(opts.weight);
+      const topItem = (outfit && outfit.top) || ITEM_MAP['top_489692'];
+      const botItem = (outfit && outfit.bottom) || ITEM_MAP['bot_dg'];
+      const shoeItem = (outfit && outfit.shoe) || ITEM_MAP['shoe_051'];
+
+      const tp = topItem.palette;
+      const bp = botItem.palette;
+      const sp = shoeItem.palette;
+      const S = SKIN_PALETTE;
+      const out = [];
+
+      // 중심 X = 18
+      const cx = 18;
+      const tx = cx - tier.torsoHalf;
+      const tw = tier.torsoHalf * 2;
+      const isShortSleeve = topItem.styleType === 'short_tee';
+      const isShirt = topItem.styleType.startsWith('shirt_');
+      const isPearlKnit = topItem.styleType === 'pearl_knit';
+      const isSurfKnit = topItem.styleType === 'surf_knit';
+      const isCargo = botItem.styleType === 'cargo';
+      const isWarm = botItem.styleType === 'warm_easy';
+
+      /* ---------- [1] 헤어 & 얼굴 (사진 기반 6:4 가르마 + 우측 쉼표 웨이브) ---------- */
+      // 머리 외곽선 & 풍성한 윗머리
+      out.push(px(12, 2, 12, 2, S.hair));
+      out.push(px(11, 3, 14, 4, S.hair));
+      out.push(px(10, 5, 16, 6, S.hair));
+      // 6:4 가르마 하이라이트 & 우측 쉼표 앞머리 볼륨
+      out.push(px(13, 3, 2, 1, S.hairHi));
+      out.push(px(19, 3, 4, 1, S.hairHi));
+      out.push(px(21, 4, 3, 2, S.hairHi));
+      // 귀 (좌/우)
+      out.push(px(10, 11, 2, 4, S.skinShade));
+      out.push(px(24, 11, 2, 4, S.skinShade));
+      out.push(px(11, 12, 1, 2, S.skin));
+      out.push(px(24, 12, 1, 2, S.skin));
+
+      // 얼굴형 (체중에 따라 턱선 살짝 변동)
+      out.push(px(12, 7, 12, 10, S.skin));
+      if (tier.jawWide) {
+        out.push(px(12, 15, 12, 3, S.skin));
+        out.push(px(13, 18, 10, 1, S.skin));
+        out.push(px(12, 17, 1, 1, S.skinShade));
+        out.push(px(23, 17, 1, 1, S.skinShade));
+      } else {
+        out.push(px(12, 15, 12, 2, S.skin));
+        out.push(px(13, 17, 10, 1, S.skin));
+        out.push(px(14, 18, 8, 1, S.skin));
+      }
+      // 턱 밑 외곽 음영
+      out.push(px(14, 19, 8, 1, S.skinShade));
+
+      // 6:4 가르마 앞머리 + 우측 쉼표 웨이브 디테일
+      out.push(px(11, 6, 4, 3, S.hair));
+      out.push(px(12, 7, 2, 2, S.hair));
+      out.push(px(15, 6, 1, 1, S.hair)); // 6:4 가르마 틈
+      out.push(px(17, 6, 7, 2, S.hair));
+      out.push(px(19, 7, 6, 2, S.hair));
+      out.push(px(21, 8, 4, 2, S.hair)); // 우측 쉼표 웨이브
+      out.push(px(23, 9, 2, 2, S.hair));
+
+      // 구레나룻
+      out.push(px(11, 9, 1, 3, S.hair));
+      out.push(px(24, 9, 1, 3, S.hair));
+
+      // 이마 광택
+      out.push(px(15, 8, 2, 1, S.skinHi));
+
+      // 눈썹 (자연스럽고 온화한 형태)
+      out.push(px(13, 10, 3, 1, S.hair));
+      out.push(px(20, 10, 3, 1, S.hair));
+
+      // 눈 (선하고 또렷한 눈매)
+      out.push(px(14, 12, 2, 2, S.eye));
+      out.push(px(20, 12, 2, 2, S.eye));
+      out.push(px(14, 12, 1, 1, '#FFFFFF', 0.65));
+      out.push(px(20, 12, 1, 1, '#FFFFFF', 0.65));
+
+      // 코 & 부드러운 미소
+      out.push(px(17, 14, 2, 1, S.skinShade));
+      out.push(px(16, 16, 4, 1, '#B87462'));
+      out.push(px(15, 16, 1, 1, S.skinShade));
+      out.push(px(20, 16, 1, 1, S.skinShade));
+
+      /* ---------- [2] 턱수염 ON/OFF (깔끔하게 다듬어진 적당한 수염) ---------- */
+      if (opts.beard) {
+        // 콧수염 (입 위 깔끔한 라인)
+        out.push(px(15, 15, 6, 1, S.beard, 0.78));
+        // 입꼬리 연결
+        out.push(px(14, 16, 1, 2, S.beard, 0.8));
+        out.push(px(21, 16, 1, 2, S.beard, 0.8));
+        // 턱 끝 정돈된 수염 영역
+        out.push(px(15, 17, 6, 2, S.beard, 0.86));
+        out.push(px(16, 17, 4, 1, S.beardLight, 0.55));
+        // 턱라인 사이드 은은한 연결
+        out.push(px(13, 17, 1, 1, S.beard, 0.65));
+        out.push(px(22, 17, 1, 1, S.beard, 0.65));
+      }
+
+      /* ---------- [3] 선글라스 ON/OFF (80년대 얇은 메탈 투브릿지 + 큰 연갈색 알) ---------- */
+      if (opts.sunglasses) {
+        // 투브릿지 상단 얇은 브론즈/골드 바
+        out.push(px(12, 10, 12, 1, S.sunglassFrame));
+        // 좌/우 오버사이즈 큰 알 (연한 갈색 반투명 틴트)
+        out.push(px(12, 11, 5, 4, S.sunglassLens, 0.72));
+        out.push(px(19, 11, 5, 4, S.sunglassLens, 0.72));
+        // 얇은 메탈 테두리 (하단/외곽)
+        out.push(px(12, 14, 5, 1, S.sunglassFrame, 0.85));
+        out.push(px(19, 14, 5, 1, S.sunglassFrame, 0.85));
+        out.push(px(11, 11, 1, 3, S.sunglassFrame));
+        out.push(px(24, 11, 1, 3, S.sunglassFrame));
+        // 중앙 브릿지
+        out.push(px(17, 11, 2, 1, S.sunglassFrame));
+        // 연갈색 렌즈 사선 하이라이트
+        out.push(px(13, 11, 2, 1, S.sunglassHi, 0.85));
+        out.push(px(20, 11, 2, 1, S.sunglassHi, 0.85));
+      }
+
+      /* ---------- [4] 목 ---------- */
+      out.push(px(16, 19, 4, 3, S.skin));
+      out.push(px(16, 19, 4, 1, S.skinShade));
+
+      /* ---------- [5] 상의 (몸통 & 소매 & 실물 디테일) ---------- */
+      // 몸통 기본 실루엣
+      const torsoTop = 21;
+      const torsoH = isPearlKnit ? 14 : 13;
+      // 외곽선
+      out.push(px(tx - 1, torsoTop, tw + 2, torsoH + 1, S.outline));
+      // 본체 채우기
+      out.push(px(tx, torsoTop + 1, tw, torsoH - 1, tp.main));
+      // 측면 입체 음영
+      out.push(px(tx, torsoTop + 1, 1, torsoH - 1, tp.shade));
+      out.push(px(tx + tw - 1, torsoTop + 1, 1, torsoH - 1, tp.shade));
+      // 복부 살짝 볼륨감 (90kg 이상일 때)
+      if (tier.bellyBump > 0) {
+        out.push(px(tx + 1, torsoTop + torsoH - 2, tw - 2, 1, tp.shade, 0.55));
+      }
+
+      // 스트라이프 패턴 (482424)
+      if (topItem.styleType === 'shirt_stripe') {
+        for (let sx = tx + 1; sx < tx + tw; sx += 2) {
+          out.push(px(sx, torsoTop + 1, 1, torsoH - 1, tp.stripe));
+        }
+      }
+
+      // 서프니트 격자 미세 텍스처 (61126000008)
+      if (isSurfKnit) {
+        for (let sy = torsoTop + 3; sy < torsoTop + torsoH - 1; sy += 2) {
+          for (let sx = tx + 2; sx < tx + tw - 1; sx += 3) {
+            out.push(px(sx, sy, 1, 1, tp.tex));
+          }
+        }
+        // 하이백 넥 칼라 라인
+        out.push(px(15, torsoTop, 6, 2, tp.shade));
+        out.push(px(16, torsoTop + 1, 4, 1, S.skin));
+      }
+
+      // 샤이니 펄니트 은은한 광택 + 하단 사이드 오픈(슬릿) (62126000072)
+      if (isPearlKnit) {
+        out.push(px(tx + 2, torsoTop + 3, 2, 6, tp.hi, 0.55));
+        out.push(px(15, torsoTop + 1, 6, 1, tp.shade));
+        out.push(px(16, torsoTop + 1, 4, 1, S.skin));
+        // 하단 사이드 오픈 슬릿 강조
+        out.push(px(tx - 1, torsoTop + torsoH - 2, 1, 3, '#FBF8F0', 0)); // 여백 표현
+        out.push(px(tx, torsoTop + torsoH - 2, 1, 2, bp.main));
+        out.push(px(tx + tw - 1, torsoTop + torsoH - 2, 1, 2, bp.main));
+      }
+
+      // 드레스 셔츠 칼라 & 앞섬 단추
+      if (isShirt) {
+        // 칼라 (세미와이드 vs 레귤러)
+        if (topItem.styleType === 'shirt_semiwide') {
+          out.push(px(14, torsoTop, 3, 2, '#FFFFFF'));
+          out.push(px(19, torsoTop, 3, 2, '#FFFFFF'));
+          out.push(px(16, torsoTop + 1, 4, 1, S.skin));
+          out.push(px(14, torsoTop + 2, 2, 1, tp.shade));
+          out.push(px(20, torsoTop + 2, 2, 1, tp.shade));
+        } else {
+          out.push(px(15, torsoTop, 2, 2, tp.hi || tp.main));
+          out.push(px(19, torsoTop, 2, 2, tp.hi || tp.main));
+          out.push(px(17, torsoTop + 1, 2, 1, S.skin));
+        }
+        // 중앙 플래킷 & 단추
+        out.push(px(17, torsoTop + 2, 2, torsoH - 2, tp.shade, 0.35));
+        out.push(px(18, torsoTop + 4, 1, 1, S.outline, 0.5));
+        out.push(px(18, torsoTop + 7, 1, 1, S.outline, 0.5));
+        out.push(px(18, torsoTop + 10, 1, 1, S.outline, 0.5));
+      }
+
+      // 반팔티 라운드 크루넥
+      if (isShortSleeve) {
+        out.push(px(15, torsoTop + 1, 6, 1, tp.shade));
+        out.push(px(16, torsoTop + 1, 4, 1, S.skin));
+      }
+
+      // 팔 & 소매 (좌/우)
+      const armLX = tx - 3;
+      const armRX = tx + tw + 1;
+      if (isShortSleeve) {
+        // 짧은 소매
+        out.push(px(armLX - 1, torsoTop + 1, 4, 6, S.outline));
+        out.push(px(armLX, torsoTop + 2, 2, 4, tp.main));
+        out.push(px(armRX, torsoTop + 1, 4, 6, S.outline));
+        out.push(px(armRX + 1, torsoTop + 2, 2, 4, tp.main));
+        // 맨팔 + 손
+        out.push(px(armLX, torsoTop + 6, 2, 8, S.skin));
+        out.push(px(armRX + 1, torsoTop + 6, 2, 8, S.skin));
+        out.push(px(armLX, torsoTop + 12, 2, 2, S.skinShade));
+        out.push(px(armRX + 1, torsoTop + 12, 2, 2, S.skinShade));
+      } else {
+        // 긴소매
+        out.push(px(armLX - 1, torsoTop + 1, 4, 12, S.outline));
+        out.push(px(armLX, torsoTop + 2, 2, 10, tp.main));
+        out.push(px(armRX, torsoTop + 1, 4, 12, S.outline));
+        out.push(px(armRX + 1, torsoTop + 2, 2, 10, tp.main));
+        if (topItem.styleType === 'shirt_stripe') {
+          out.push(px(armLX + 1, torsoTop + 2, 1, 10, tp.stripe));
+          out.push(px(armRX + 1, torsoTop + 2, 1, 10, tp.stripe));
+        }
+        // 손목 커프스/리브
+        out.push(px(armLX, torsoTop + 11, 2, 1, tp.shade));
+        out.push(px(armRX + 1, torsoTop + 11, 2, 1, tp.shade));
+        // 손
+        out.push(px(armLX, torsoTop + 13, 2, 2, S.skin));
+        out.push(px(armRX + 1, torsoTop + 13, 2, 2, S.skin));
+      }
+
+      /* ---------- [6] 하의 (감탄팬츠 / 와이드카고 / 웜이지) ---------- */
+      const waistY = 34;
+      const pantsH = 16;
+      const legGap = 2;
+      const legW = isCargo ? tier.legW + 1 : tier.legW;
+      const leftLegX = cx - legW - 1;
+      const rightLegX = cx + 1;
+      const hipX = leftLegX;
+      const hipW = legW * 2 + legGap;
+
+      // 허리/벨트 영역
+      out.push(px(hipX - 1, waistY, hipW + 2, 4, bp.line));
+      out.push(px(hipX, waistY + 1, hipW, 3, bp.main));
+
+      // 벨트 디테일 (셔츠 착용 시 드레스 벨트 / 웜이지는 블랙 웨빙 버클 벨트)
+      if (isWarm) {
+        out.push(px(hipX, waistY + 1, hipW, 1, '#1E222A'));
+        out.push(px(cx - 1, waistY + 1, 2, 1, '#9AA3B2')); // 버클
+      } else if (isShirt) {
+        out.push(px(hipX, waistY, hipW, 1, '#2B221D'));
+        out.push(px(cx - 1, waistY, 2, 1, '#C9A86A')); // 버클
+      }
+
+      // 좌/우 다리
+      out.push(px(leftLegX - 1, waistY + 4, legW + 2, pantsH - 4, bp.line));
+      out.push(px(rightLegX - 1, waistY + 4, legW + 2, pantsH - 4, bp.line));
+      out.push(px(leftLegX, waistY + 4, legW, pantsH - 4, bp.main));
+      out.push(px(rightLegX, waistY + 4, legW, pantsH - 4, bp.main));
+
+      // 감탄팬츠 센터 크리즈 주름
+      if (botItem.styleType === 'slacks') {
+        out.push(px(leftLegX + Math.floor(legW / 2), waistY + 5, 1, pantsH - 6, bp.hi, 0.55));
+        out.push(px(rightLegX + Math.floor(legW / 2), waistY + 5, 1, pantsH - 6, bp.hi, 0.55));
+      }
+
+      // 와이드카고팬츠 측면 대형 포켓 + 밑단 스트링
+      if (isCargo) {
+        out.push(px(leftLegX - 1, waistY + 6, 2, 5, bp.shade));
+        out.push(px(leftLegX - 1, waistY + 6, 2, 1, bp.line));
+        out.push(px(rightLegX + legW - 1, waistY + 6, 2, 5, bp.shade));
+        out.push(px(rightLegX + legW - 1, waistY + 6, 2, 1, bp.line));
+      }
+
+      // 웜이지팬츠 테이퍼드 밑단 음영
+      if (isWarm) {
+        out.push(px(leftLegX, waistY + pantsH - 2, legW, 2, bp.shade));
+        out.push(px(rightLegX, waistY + pantsH - 2, legW, 2, bp.shade));
+      }
+
+      /* ---------- [7] 신발 (031 가르자 / 061 고워크 / 051 맥스쿠셔닝) ---------- */
+      const shoeY = 50;
+      const shoeW = Math.max(4, legW);
+      const shoeH = shoeItem.styleType === 'max_chunky' ? 4 : 3;
+
+      // 좌/우 신발 외곽
+      out.push(px(leftLegX - 1, shoeY, shoeW + 1, shoeH, sp.sole));
+      out.push(px(rightLegX, shoeY, shoeW + 1, shoeH, sp.sole));
+      // 어퍼
+      out.push(px(leftLegX, shoeY, shoeW, shoeH - 1, sp.main));
+      out.push(px(rightLegX, shoeY, shoeW, shoeH - 1, sp.main));
+
+      // 031 가르자 페니로퍼 스트랩 하이라이트
+      if (shoeItem.styleType === 'loafer') {
+        out.push(px(leftLegX + 1, shoeY, 2, 1, sp.hi));
+        out.push(px(rightLegX + 1, shoeY, 2, 1, sp.hi));
+      }
+      // 051 맥스쿠셔닝 5cm 청키 솔 하이라이트
+      if (shoeItem.styleType === 'max_chunky') {
+        out.push(px(leftLegX - 1, shoeY + 2, shoeW + 1, 2, '#1A1E27'));
+        out.push(px(leftLegX, shoeY + 2, shoeW - 1, 1, '#586073'));
+        out.push(px(rightLegX, shoeY + 2, shoeW + 1, 2, '#1A1E27'));
+        out.push(px(rightLegX + 1, shoeY + 2, shoeW - 1, 1, '#586073'));
+      }
+
+      return out.join('');
+    }
+
+    /** 개별 보유 아이템 2D 도트 아이콘 SVG 생성 (viewBox 0 0 28 28) */
+    function buildItemIconSVG(item) {
+      const p = item.palette;
+      const out = [];
+
+      if (item.category === 'top') {
+        if (item.styleType === 'short_tee') {
+          // 반팔티 라운드 크루넥
+          out.push(px(7, 4, 14, 19, p.line));
+          out.push(px(3, 6, 5, 7, p.line));
+          out.push(px(20, 6, 5, 7, p.line));
+          out.push(px(8, 5, 12, 17, p.main));
+          out.push(px(4, 7, 4, 5, p.main));
+          out.push(px(20, 7, 4, 5, p.main));
+          out.push(px(11, 4, 6, 3, '#FBF8F0'));
+          out.push(px(11, 7, 6, 1, p.shade));
+          out.push(px(8, 20, 12, 2, p.shade));
+        } else {
+          // 긴팔 셔츠 또는 긴팔 라운드 니트
+          out.push(px(7, 4, 14, 20, p.line));
+          out.push(px(3, 6, 5, 16, p.line));
+          out.push(px(20, 6, 5, 16, p.line));
+          out.push(px(8, 5, 12, 18, p.main));
+          out.push(px(4, 7, 4, 14, p.main));
+          out.push(px(20, 7, 4, 14, p.main));
+
+          if (item.styleType === 'shirt_stripe') {
+            for (let sx = 9; sx <= 19; sx += 2) {
+              out.push(px(sx, 5, 1, 18, p.stripe));
+            }
+            out.push(px(5, 7, 1, 14, p.stripe));
+            out.push(px(22, 7, 1, 14, p.stripe));
+          }
+
+          if (item.styleType.startsWith('shirt_')) {
+            // 칼라 & 단추
+            out.push(px(11, 3, 6, 2, p.line));
+            out.push(px(10, 4, 3, 3, '#FFFFFF'));
+            out.push(px(15, 4, 3, 3, '#FFFFFF'));
+            out.push(px(13, 4, 2, 2, '#FBF8F0'));
+            out.push(px(14, 8, 1, 1, p.line, 0.55));
+            out.push(px(14, 12, 1, 1, p.line, 0.55));
+            out.push(px(14, 16, 1, 1, p.line, 0.55));
+            out.push(px(14, 20, 1, 1, p.line, 0.55));
+          } else if (item.styleType === 'surf_knit') {
+            // 서프니트: 하이백 넥 + 미세 격자
+            out.push(px(10, 4, 8, 2, p.shade));
+            out.push(px(11, 5, 6, 2, '#FBF8F0'));
+            for (let y = 9; y <= 19; y += 3) {
+              for (let x = 9; x <= 18; x += 3) {
+                out.push(px(x, y, 1, 1, p.tex));
+              }
+            }
+          } else if (item.styleType === 'pearl_knit') {
+            // 샤이니 펄니트: 루즈핏 광택 + 하단 양옆 사이드 오픈(슬릿)
+            out.push(px(11, 4, 6, 2, '#FBF8F0'));
+            out.push(px(10, 8, 2, 10, p.hi, 0.6));
+            out.push(px(7, 21, 2, 3, '#FBF8F0'));
+            out.push(px(19, 21, 2, 3, '#FBF8F0'));
+            out.push(px(9, 21, 1, 3, p.line));
+            out.push(px(18, 21, 1, 3, p.line));
+          }
+          // 소매 끝 음영
+          out.push(px(4, 19, 4, 2, p.shade));
+          out.push(px(20, 19, 4, 2, p.shade));
+        }
+      } else if (item.category === 'bottom') {
+        // 바지 공통 실루엣
+        const isCargo = item.styleType === 'cargo';
+        const isWarm = item.styleType === 'warm_easy';
+        const x0 = isCargo ? 6 : 7;
+        const w = isCargo ? 16 : 14;
+        out.push(px(x0, 3, w, 22, p.line));
+        out.push(px(x0 + 1, 4, w - 2, 6, p.main));
+        // 다리 사이 틈
+        out.push(px(13, 10, 2, 15, '#FBF8F0'));
+        out.push(px(12, 10, 1, 15, p.line));
+        out.push(px(15, 10, 1, 15, p.line));
+        // 좌/우 다리 채우기
+        out.push(px(x0 + 1, 10, 12 - (x0 + 1), 14, p.main));
+        out.push(px(16, 10, x0 + w - 1 - 16, 14, p.main));
+
+        if (item.styleType === 'slacks') {
+          // 감탄팬츠 센터 주름
+          out.push(px(10, 8, 1, 15, p.hi, 0.65));
+          out.push(px(17, 8, 1, 15, p.hi, 0.65));
+        } else if (isCargo) {
+          // 와이드카고 측면 대형 포켓
+          out.push(px(5, 12, 3, 6, p.line));
+          out.push(px(6, 13, 2, 4, p.shade));
+          out.push(px(20, 12, 3, 6, p.line));
+          out.push(px(20, 13, 2, 4, p.shade));
+        } else if (isWarm) {
+          // 웜이지팬츠 블랙 웨빙 버클 벨트 + 테이퍼드 밑단
+          out.push(px(8, 4, 12, 2, '#1D2029'));
+          out.push(px(13, 4, 2, 2, '#A5AEBE'));
+          out.push(px(8, 22, 4, 2, p.shade));
+          out.push(px(16, 22, 4, 2, p.shade));
+        }
+      } else {
+        // 신발 3종 측면 도트 실루엣
+        if (item.styleType === 'loafer') {
+          // 031 가르자 초콜렛 페니로퍼
+          out.push(px(4, 12, 18, 8, '#242938'));
+          out.push(px(14, 14, 10, 6, '#242938'));
+          out.push(px(5, 13, 14, 5, p.main));
+          out.push(px(15, 15, 8, 3, p.main));
+          out.push(px(8, 12, 5, 2, '#FBF8F0')); // 발목 입구
+          out.push(px(13, 14, 4, 2, p.hi)); // 페니 스트랩
+          out.push(px(4, 18, 20, 3, p.sole)); // 4.5cm 솔
+        } else if (item.styleType === 'walk_black') {
+          // 061 고워크 아치핏 올블랙 슬립인스
+          out.push(px(4, 11, 17, 9, '#16181F'));
+          out.push(px(14, 14, 10, 6, '#16181F'));
+          out.push(px(5, 12, 14, 6, p.main));
+          out.push(px(15, 15, 8, 3, p.main));
+          out.push(px(7, 11, 6, 2, '#FBF8F0'));
+          out.push(px(10, 15, 6, 1, p.hi)); // 아치핏 측면 라인
+          out.push(px(4, 18, 20, 3, p.sole));
+        } else {
+          // 051 맥스쿠셔닝 5cm 청키 솔
+          out.push(px(3, 10, 18, 10, '#14161D'));
+          out.push(px(14, 13, 11, 7, '#14161D'));
+          out.push(px(4, 11, 15, 6, p.main));
+          out.push(px(15, 14, 9, 3, p.main));
+          out.push(px(7, 10, 5, 2, '#FBF8F0'));
+          out.push(px(10, 14, 5, 1, p.hi));
+          // 두툼한 5cm 맥스쿠셔닝 아웃솔
+          out.push(px(3, 17, 22, 4, '#242938'));
+          out.push(px(5, 18, 18, 2, '#4A5264'));
+          out.push(px(7, 19, 3, 1, '#758096'));
+          out.push(px(15, 19, 4, 1, '#758096'));
+        }
+      }
+
+      return `<svg viewBox="0 0 28 28" class="pixel-art h-full w-full">${out.join('')}</svg>`;
+    }
+
+    /* =========================================================================
+       4. 정밀 컬러 매칭 + 아이템 재질 궁합 + 3상황별 1~5 별점 평가 엔진
+       ========================================================================= */
+    // 상의 컬러 x 하의 컬러 매칭 점수 (0~100)
+    const TOP_BOTTOM_COLOR_MATRIX = {
+      white:    { black: 95, dk_gray: 94, gray: 90, navy: 97, dk_green: 91 },
+      sky:      { black: 86, dk_gray: 95, gray: 92, navy: 94, dk_green: 76 },
+      stripe:   { black: 92, dk_gray: 90, gray: 88, navy: 95, dk_green: 74 },
+      lt_gray:  { black: 93, dk_gray: 88, gray: 62, navy: 92, dk_green: 84 }, // 연회색+그레이 톤 겹침 감점
+      mocha:    { black: 92, dk_gray: 89, gray: 82, navy: 91, dk_green: 95 }, // 모카+다크그린 어스톤 가산
+      dk_brown: { black: 88, dk_gray: 91, gray: 85, navy: 90, dk_green: 94 }, // 다크브라운+다크그린 어스톤 가산
+      navy:     { black: 84, dk_gray: 92, gray: 94, navy: 60, dk_green: 86 }, // 네이비+네이비 톤 겹침 감점
+    };
+
+    // 하의 컬러 x 신발 컬러 매칭 보정
+    const BOTTOM_SHOE_COLOR_BONUS = {
+      black:    { chocolate: +2, black: +4 },
+      dk_gray:  { chocolate: +6, black: +4 },
+      gray:     { chocolate: +5, black: +4 },
+      navy:     { chocolate: +7, black: +3 },
+      dk_green: { chocolate: +5, black: +5 },
+    };
+
+    /** 전체 조합 점수 배열에서 5★(10%) / 4★(25%) / 3★(35%) / 2★(20%) / 1★(10%) 정규분포형 경계값 계산 */
+    function computeQuantileThresholds(scores) {
+      const sorted = scores.slice().sort((a, b) => b - a);
+      const n = sorted.length;
+      return {
+        t5: sorted[Math.max(0, Math.round(n * 0.10) - 1)],
+        t4: sorted[Math.max(0, Math.round(n * 0.35) - 1)],
+        t3: sorted[Math.max(0, Math.round(n * 0.70) - 1)],
+        t2: sorted[Math.max(0, Math.round(n * 0.90) - 1)],
+      };
+    }
+
+    /** 분위수 경계값으로 1~5 별점 변환 */
+    function rawScoreToQuantileStars(rawScore, thresholds) {
+      if (rawScore >= thresholds.t5) return 5;
+      if (rawScore >= thresholds.t4) return 4;
+      if (rawScore >= thresholds.t3) return 3;
+      if (rawScore >= thresholds.t2) return 2;
+      return 1;
+    }
+
+    /** 유형별 별점(1~5)에 대응하는 컨셉 워드 반환 */
+    function getWordForRating(type, stars, isChunky = false) {
+      if (type === 'base') {
+        return stars === 5
+          ? '최상밸런스'
+          : stars === 4
+            ? '우수조화'
+            : stars === 3
+              ? '무난조합'
+              : stars === 2
+                ? '소재주의'
+                : '비추천';
+      }
+      if (type === 'business') {
+        return stars === 5
+          ? '오피스정석'
+          : stars === 4
+            ? isChunky
+              ? '실용출근'
+              : '단정출근'
+            : stars === 3
+              ? '편한출근'
+              : stars === 2
+                ? '캐주얼과다'
+                : '출근부적합';
+      }
+      if (type === 'casual') {
+        return stars === 5
+          ? '세련캐주얼'
+          : stars === 4
+            ? '편안감각'
+            : stars === 3
+              ? '무난데일리'
+              : stars === 2
+                ? '편안위주'
+                : '부적합';
+      }
+      return stars === 5
+        ? '활동최적'
+        : stars === 4
+          ? '주말추천'
+          : stars === 3
+            ? '가벼운외출'
+            : stars === 2
+              ? '활동제한'
+              : '야외부적합';
+    }
+
+    /** 1~5 별 문자열 생성 (예: ★★★★☆) */
+    function renderStarsText(stars) {
+      const s = clamp(Math.round(stars), 1, 5);
+      return '★'.repeat(s) + '☆'.repeat(5 - s);
+    }
+
+    /** 개별 아이템 상황 포인트(0~100)를 1~5 별점으로 변환 */
+    function itemPointToStars(pt) {
+      if (pt >= 90) return 5;
+      if (pt >= 80) return 4;
+      if (pt >= 65) return 3;
+      if (pt >= 45) return 2;
+      return 1;
+    }
+
+    /** 컬러 매칭 + 재질 궁합(베이스) + 각 아이템 상황별 점수 합 기반 3상황 산출 */
+    function evaluateComboFull(top, bottom, shoe) {
+      /* --- A. 컬러 매칭 원점수 (상한 클램핑 없이 정밀도 유지) --- */
+      let colorRaw = (TOP_BOTTOM_COLOR_MATRIX[top.colorKey] && TOP_BOTTOM_COLOR_MATRIX[top.colorKey][bottom.colorKey]) || 80;
+      colorRaw += (BOTTOM_SHOE_COLOR_BONUS[bottom.colorKey] && BOTTOM_SHOE_COLOR_BONUS[bottom.colorKey][shoe.colorKey]) || 0;
+
+      let colorNote = '상·하의 배색이 안정적으로 어우러집니다.';
+      if ((top.colorKey === 'mocha' || top.colorKey === 'dk_brown') && shoe.colorKey === 'chocolate') {
+        colorRaw += 5;
+        colorNote = '브라운·초콜릿 톤온톤 연결로 세련된 무드입니다.';
+      } else if ((top.colorKey === 'mocha' || top.colorKey === 'dk_brown') && bottom.colorKey === 'dk_green') {
+        colorNote = '브라운과 다크그린의 내추럴 어스톤 궁합이 탁월합니다.';
+      } else if (top.colorKey === 'white' && bottom.colorKey === 'navy') {
+        colorNote = '화이트와 네이비의 실패 없는 클래식 대비 배색입니다.';
+      } else if (top.colorKey === 'sky' && (bottom.colorKey === 'dk_gray' || bottom.colorKey === 'gray')) {
+        colorNote = '스카이블루와 그레이 계열의 청량하고 단정한 배색입니다.';
+      } else if (top.colorKey === 'lt_gray' && bottom.colorKey === 'gray') {
+        colorNote = '연회색과 그레이 톤이 비슷해 상·하의 경계가 흐려집니다.';
+      } else if (top.colorKey === 'navy' && bottom.colorKey === 'navy') {
+        colorNote = '상·하의 네이비 톤이 겹쳐 셋업처럼 보일 수 있습니다.';
+      } else if (bottom.colorKey === 'navy' && shoe.colorKey === 'chocolate') {
+        colorNote = '네이비 하의와 초콜릿 로퍼의 클래식 오피스 배색입니다.';
+      }
+      const colorScore = clamp(Math.round(colorRaw), 45, 100);
+
+      /* --- B. 아이템 재질 궁합 원점수 --- */
+      let matRaw = 82;
+      let matNote = '원단 질감과 실루엣 균형이 무난합니다.';
+
+      const isPoplin = top.materialKey === 'poplin_shirt';
+      const isJersey = top.materialKey === 'jersey_shirt';
+      const isDressShirt = isPoplin || isJersey;
+      const isSurf = top.materialKey === 'surf_knit';
+      const isPearl = top.materialKey === 'pearl_knit';
+      const isKnitTop = isSurf || isPearl;
+      const isTee = top.materialKey === 'cotton_tee';
+      const isSlacks = bottom.materialKey === 'kando_slacks';
+      const isCargo = bottom.materialKey === 'wide_cargo';
+      const isWarm = bottom.materialKey === 'warm_fleece';
+      const isLoafer = shoe.materialKey === 'suede_loafer';
+      const isWalk = shoe.materialKey === 'archfit_walk';
+      const isChunky = shoe.materialKey === 'max_cushion';
+
+      if (isDressShirt && isSlacks && isLoafer) {
+        matRaw = isPoplin ? 99 : 96;
+        matNote = '논아이론 셔츠·감탄 슬랙스·가르자 로퍼의 최상 소재 조합입니다.';
+      } else if (isDressShirt && isSlacks && isWalk) {
+        matRaw = isPoplin ? 93 : 91.5;
+        matNote = '셔츠·슬랙스에 슬립인스 블랙이 깔끔하게 녹아듭니다.';
+      } else if (isDressShirt && isSlacks && isChunky) {
+        matRaw = isPoplin ? 75 : 77;
+        matNote = '정장 셔츠·슬랙스 대비 5cm 청키솔이 다소 스포티합니다.';
+      } else if (isKnitTop && isSlacks && isLoafer) {
+        matRaw = isSurf ? 94.5 : 92.5;
+        matNote = '니트 조직의 부드러움과 감탄 슬랙스·로퍼가 고급스럽게 매칭됩니다.';
+      } else if (isKnitTop && isSlacks && isWalk) {
+        matRaw = isSurf ? 93.5 : 94.5;
+        matNote = '니트 조직의 부드러움과 감탄 슬랙스·블랙 슬립인스가 깔끔합니다.';
+      } else if (isKnitTop && isSlacks && isChunky) {
+        matRaw = isPearl ? 84.5 : 83;
+        matNote = '니트와 슬랙스에 청키 스니커즈로 편안한 포인트를 줍니다.';
+      } else if (isKnitTop && isCargo && (isWalk || isChunky)) {
+        matRaw = isPearl ? 93 : 90.5;
+        matNote = '루즈한 니트 질감과 와이드 카고·스니커즈가 자연스럽습니다.';
+      } else if (isKnitTop && isCargo && isLoafer) {
+        matRaw = 78;
+        matNote = '와이드 카고의 투박함에 로퍼가 살짝 포멀할 수 있습니다.';
+      } else if (isTee && (isCargo || isWarm) && isChunky) {
+        matRaw = isCargo ? 94 : 88;
+        matNote = '면 반팔티·아웃도어 팬츠·청키 쿠셔닝의 활동적인 소재 조화입니다.';
+      } else if (isTee && isCargo && isWalk) {
+        matRaw = 89;
+        matNote = '반팔티·와이드 카고·올블랙 슬립인스의 경쾌한 일상 조화입니다.';
+      } else if (isTee && isSlacks && isWalk) {
+        matRaw = 84;
+        matNote = '가벼운 티셔츠와 슬랙스의 미니멀 원마일 조합입니다.';
+      } else if (isDressShirt && isWarm) {
+        matRaw = 54;
+        matNote = '드레스 셔츠와 기모 웜이지 팬츠는 소재 격차가 큽니다.';
+      } else if (isDressShirt && isCargo) {
+        matRaw = isPoplin ? 64 : 67.5;
+        matNote = '포멀한 비즈니스 셔츠와 와이드 카고는 질감 대비가 큽니다.';
+      } else if (isWarm && isLoafer) {
+        matRaw = 52;
+        matNote = '방풍 기모 팬츠와 드레스 로퍼는 소재 궁합이 어색합니다.';
+      } else if (isWarm && isKnitTop && (isChunky || isWalk)) {
+        matRaw = isChunky ? 91.5 : 88;
+        matNote = '도톰한 니트와 기모 웜이지 팬츠가 겨울 보온 질감으로 맞습니다.';
+      } else if (isTee && isLoafer) {
+        matRaw = 67;
+        matNote = '면 반팔티에 로퍼는 상·하체 격식 차이가 느껴집니다.';
+      } else {
+        matRaw = 82;
+      }
+      const matScore = clamp(Math.round(matRaw), 45, 100);
+
+      /* --- C. 베이스 점수 (컬러 매칭 55% + 재질 궁합 45%) --- */
+      const baseRaw = Number((colorRaw * 0.55 + matRaw * 0.45).toFixed(2));
+      const baseScore = clamp(Math.round(baseRaw), 40, 100);
+
+      /* --- D. 각 아이템의 상황별 포인트 합(300점 만점) + 베이스 점수 결합 --- */
+      const calcSituation = (sitKey) => {
+        const itemSum = top.sitPoints[sitKey] + bottom.sitPoints[sitKey] + shoe.sitPoints[sitKey];
+        const itemAvg = itemSum / 3;
+        // 베이스 점수(컬러+재질 40%) + 아이템 3종 상황 점수 평균(60%)
+        const rawScore = Number((baseRaw * 0.4 + itemAvg * 0.6).toFixed(2));
+        const score = clamp(Math.round(rawScore), 1, 100);
+        return { itemSum, rawScore, score, stars: 3, word: '' };
+      };
+
+      return {
+        colorScore,
+        colorNote,
+        matScore,
+        matNote,
+        baseRaw,
+        baseScore,
+        baseStars: 3,
+        baseWord: '무난조합',
+        situations: {
+          business: calcSituation('business'),
+          casual: calcSituation('casual'),
+          activity: calcSituation('activity'),
+        },
+      };
+    }
+
+    // 전체 162가지 조합 사전 계산 (상의 9 x 하의 6 x 신발 3)
+    const ALL_COMBOS = [];
+    const COMBO_BY_UID = {};
+    ITEMS.top.forEach((top) => {
+      ITEMS.bottom.forEach((bottom) => {
+        ITEMS.shoe.forEach((shoe) => {
+          const uid = `${top.id}__${bottom.id}__${shoe.id}`;
+          const entry = {
+            uid,
+            top,
+            bottom,
+            shoe,
+            isOwned: !top.planned && !bottom.planned && !shoe.planned,
+            eval: evaluateComboFull(top, bottom, shoe),
+          };
+          ALL_COMBOS.push(entry);
+          COMBO_BY_UID[uid] = entry;
+        });
+      });
+    });
+
+    // 베이스(162개) 및 3영역 통합(486개) 기준 5★(10%) · 4★(25%) · 3★(35%) · 2★(20%) · 1★(10%) 분위수 보정 적용
+    (function calibrateAllCombosQuantiles() {
+      const baseTh = computeQuantileThresholds(ALL_COMBOS.map((c) => c.eval.baseRaw));
+      const allSitRawScores = [];
+      ALL_COMBOS.forEach((c) => {
+        allSitRawScores.push(
+          c.eval.situations.business.rawScore,
+          c.eval.situations.casual.rawScore,
+          c.eval.situations.activity.rawScore
+        );
+      });
+      const unifiedSitTh = computeQuantileThresholds(allSitRawScores);
+
+      ALL_COMBOS.forEach((c) => {
+        const isChunky = c.shoe.materialKey === 'max_cushion';
+
+        c.eval.baseStars = rawScoreToQuantileStars(c.eval.baseRaw, baseTh);
+        c.eval.baseWord = getWordForRating('base', c.eval.baseStars, isChunky);
+
+        // 051 맥스쿠셔닝은 비즈니스 오피스에서 최대 4★ 상한 유지
+        let bStars = rawScoreToQuantileStars(c.eval.situations.business.rawScore, unifiedSitTh);
+        if (isChunky) bStars = Math.min(bStars, 4);
+        c.eval.situations.business.stars = bStars;
+        c.eval.situations.business.word = getWordForRating('business', bStars, isChunky);
+
+        const cStars = rawScoreToQuantileStars(c.eval.situations.casual.rawScore, unifiedSitTh);
+        c.eval.situations.casual.stars = cStars;
+        c.eval.situations.casual.word = getWordForRating('casual', cStars, isChunky);
+
+        const aStars = rawScoreToQuantileStars(c.eval.situations.activity.rawScore, unifiedSitTh);
+        c.eval.situations.activity.stars = aStars;
+        c.eval.situations.activity.word = getWordForRating('activity', aStars, isChunky);
+      });
+    })();
+
+    // 개별 아이템별 상황 적합도(비즈니스 · 캐주얼 · 액티비티) 점수 및 1~5 별점 사전 계산
+    const ITEM_SITUATION_STATS = {};
+    (function computeItemSituationStats() {
+      const sitKeys = ['business', 'casual', 'activity'];
+      const sitRanges = {};
+      sitKeys.forEach((sit) => {
+        const vals = ALL_COMBOS.map((c) => c.eval.situations[sit].rawScore);
+        sitRanges[sit] = {
+          min: Math.min(...vals),
+          max: Math.max(...vals),
+        };
+      });
+
+      Object.values(ITEM_MAP).forEach((item) => {
+        const matched = ALL_COMBOS.filter((c) => c[item.category].id === item.id);
+        const topK = Math.max(3, Math.ceil(matched.length * 0.4));
+        const stats = {};
+
+        sitKeys.forEach((sit) => {
+          const sorted = matched
+            .slice()
+            .sort((a, b) => b.eval.situations[sit].rawScore - a.eval.situations[sit].rawScore);
+          const topSlice = sorted.slice(0, topK);
+
+          const avgRaw =
+            topSlice.reduce((sum, c) => sum + c.eval.situations[sit].rawScore, 0) / topSlice.length;
+          const avgStarsRaw =
+            topSlice.reduce((sum, c) => sum + c.eval.situations[sit].stars, 0) / topSlice.length;
+
+          const span = Math.max(1, sitRanges[sit].max - sitRanges[sit].min);
+          let score = clamp(Math.round(15 + ((avgRaw - sitRanges[sit].min) / span) * 84), 15, 99);
+          let stars = clamp(Math.round(avgStarsRaw), 1, 5);
+
+          // 051 맥스쿠셔닝은 비즈니스 오피스 최대 4★ 정책 일관 적용
+          if (sit === 'business' && item.materialKey === 'max_cushion') {
+            stars = Math.min(stars, 4);
+            score = Math.min(score, 84);
+          }
+
+          stats[sit] = {
+            score,
+            stars,
+            avgStars: avgStarsRaw.toFixed(1),
+          };
+        });
+
+        ITEM_SITUATION_STATS[item.id] = stats;
+      });
+    })();
+
+    /* =========================================================================
+       5. 날짜 · 대한민국 공휴일(2026~2027) · 서울 실시간 7일 날씨 연동
+       ========================================================================= */
+    const KR_HOLIDAYS = {
+      // 2026년 대한민국 법정·대체공휴일
+      '2026-01-01': '신정',
+      '2026-02-16': '설날 연휴',
+      '2026-02-17': '설날',
+      '2026-02-18': '설날 연휴',
+      '2026-03-01': '삼일절',
+      '2026-03-02': '대체공휴일',
+      '2026-05-01': '근로자의 날',
+      '2026-05-05': '어린이날',
+      '2026-05-24': '부처님오신날',
+      '2026-05-25': '대체공휴일',
+      '2026-06-03': '지방선거',
+      '2026-06-06': '현충일',
+      '2026-08-15': '광복절',
+      '2026-08-17': '대체공휴일',
+      '2026-09-24': '추석 연휴',
+      '2026-09-25': '추석',
+      '2026-09-26': '추석 연휴',
+      '2026-10-03': '개천절',
+      '2026-10-05': '대체공휴일',
+      '2026-10-09': '한글날',
+      '2026-12-25': '성탄절',
+      // 2027년 대한민국 법정·대체공휴일
+      '2027-01-01': '신정',
+      '2027-02-06': '설날 연휴',
+      '2027-02-07': '설날',
+      '2027-02-08': '설날 연휴',
+      '2027-02-09': '대체공휴일',
+      '2027-03-01': '삼일절',
+      '2027-05-01': '근로자의 날',
+      '2027-05-05': '어린이날',
+      '2027-05-13': '부처님오신날',
+      '2027-06-06': '현충일',
+      '2027-08-15': '광복절',
+      '2027-08-16': '대체공휴일',
+      '2027-09-14': '추석 연휴',
+      '2027-09-15': '추석',
+      '2027-09-16': '추석 연휴',
+      '2027-10-03': '개천절',
+      '2027-10-04': '대체공휴일',
+      '2027-10-09': '한글날',
+      '2027-10-11': '대체공휴일',
+      '2027-12-25': '성탄절',
+      '2027-12-27': '대체공휴일',
+    };
+
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+    const SEOUL_MONTHLY_AVG = [
+      { min: -6, max: 2 },   // 1월
+      { min: -3, max: 5 },   // 2월
+      { min: 2, max: 11 },   // 3월
+      { min: 8, max: 18 },   // 4월
+      { min: 13, max: 23 },  // 5월
+      { min: 18, max: 27 },  // 6월
+      { min: 22, max: 29 },  // 7월
+      { min: 23, max: 30 },  // 8월
+      { min: 17, max: 26 },  // 9월
+      { min: 10, max: 20 },  // 10월
+      { min: 3, max: 12 },   // 11월
+      { min: -3, max: 4 },   // 12월
+    ];
+
+    function formatLocalDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDayMeta(date) {
+      const dateStr = formatLocalDateStr(date);
+      const dow = date.getDay();
+      const isWeekend = dow === 0 || dow === 6;
+      const holidayName = KR_HOLIDAYS[dateStr] || null;
+      return {
+        dateStr,
+        month: date.getMonth() + 1,
+        day: date.getDate(),
+        dow,
+        dowKo: DAY_NAMES[dow],
+        isWeekend,
+        holidayName,
+        isHoliday: isWeekend || Boolean(holidayName),
+      };
+    }
+
+    function wmoCodeToInfo(code, precipProb = 0) {
+      if (code === 0) return { icon: '☀️', label: '맑음', isWet: false };
+      if (code <= 3) return { icon: '⛅', label: '구름', isWet: precipProb >= 60 };
+      if (code === 45 || code === 48) return { icon: '🌫️', label: '안개', isWet: false };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+        return { icon: '🌧️', label: '비', isWet: true };
+      }
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+        return { icon: '❄️', label: '눈', isWet: true };
+      }
+      if (code >= 95) return { icon: '⛈️', label: '뇌우', isWet: true };
+      return { icon: '🌤️', label: '대체로 맑음', isWet: precipProb >= 60 };
+    }
+
+    function getSeasonFromTempAndMonth(tempAvg, month) {
+      if (tempAvg >= 23 || (month >= 6 && month <= 8 && tempAvg >= 21)) return 'summer';
+      if (tempAvg <= 7 || month === 12 || month === 1 || month === 2) return 'winter';
+      return 'spring_fall';
+    }
+
+    /** 오프라인·미리보기용 서울 평년 기온 7일 폴백 데이터 생성 */
+    function buildFallbackForecast() {
+      const list = [];
+      const now = new Date();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+        const meta = getDayMeta(d);
+        const avg = SEOUL_MONTHLY_AVG[d.getMonth()];
+        const delta = (i % 3) - 1;
+        const tempMin = avg.min + delta;
+        const tempMax = avg.max + delta;
+        const isWet = false;
+        list.push({
+          ...meta,
+          tempMin,
+          tempMax,
+          tempAvg: Math.round((tempMin + tempMax) / 2),
+          precipProb: 10,
+          icon: tempMax <= 5 ? '🌤️' : '☀️',
+          weatherLabel: '맑음',
+          isWet,
+        });
+      }
+      return list;
+    }
+
+    let weeklyForecast = buildFallbackForecast();
+    let weatherSourceLabel = '서울 평년 기준';
+
+    /** Open-Meteo 서울 7일 실시간 날씨 가져오기 (3시간 캐시) */
+    async function fetchSeoulWeather(forceRefresh = false) {
+      try {
+        const todayStr = formatLocalDateStr(new Date());
+        if (!forceRefresh) {
+          const cachedRaw = localStorage.getItem(WEATHER_CACHE_KEY);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            const ageMs = Date.now() - (cached.timestamp || 0);
+            if (ageMs < 3 * 60 * 60 * 1000 && cached.days && cached.days[0] && cached.days[0].dateStr === todayStr) {
+              weeklyForecast = cached.days;
+              weatherSourceLabel = '서울 실시간 예보';
+              renderOotdView();
+              return;
+            }
+          }
+        }
+
+        const url =
+          'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.daily || !Array.isArray(data.daily.time)) {
+          throw new Error('예보 데이터 형식 오류');
+        }
+
+        const parsedDays = data.daily.time.map((timeStr, idx) => {
+          const parts = timeStr.split('-').map(Number);
+          const d = new Date(parts[0], parts[1] - 1, parts[2]);
+          const meta = getDayMeta(d);
+          const tempMax = Math.round(data.daily.temperature_2m_max[idx]);
+          const tempMin = Math.round(data.daily.temperature_2m_min[idx]);
+          const precipProb = Math.round(data.daily.precipitation_probability_max[idx] || 0);
+          const wInfo = wmoCodeToInfo(data.daily.weather_code[idx], precipProb);
+          return {
+            ...meta,
+            tempMin,
+            tempMax,
+            tempAvg: Math.round((tempMin + tempMax) / 2),
+            precipProb,
+            icon: wInfo.icon,
+            weatherLabel: wInfo.label,
+            isWet: wInfo.isWet || precipProb >= 55,
+          };
+        });
+
+        weeklyForecast = parsedDays;
+        weatherSourceLabel = '서울 실시간 예보';
+        localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ timestamp: Date.now(), days: parsedDays }));
+        if (forceRefresh) showToast('서울 실시간 7일 날씨를 갱신했습니다');
+        renderOotdView();
+      } catch (err) {
+        weatherSourceLabel = '서울 평년 기준(오프라인)';
+        if (forceRefresh) showToast('오프라인 환경: 서울 평년 기온 적용 중');
+        renderOotdView();
+      }
+    }
+
+    /* =========================================================================
+       6. 1번 탭: 오늘의 OOTD 추천 엔진 (상황별 별점 디테일 + 날씨 + TOP 10)
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function getCurrentOotdContext() {
+      const idx = clamp(appState.ootd.selectedDayIdx, 0, weeklyForecast.length - 1);
+      const day = weeklyForecast[idx] || weeklyForecast[0];
+      const season = getSeasonFromTempAndMonth(day.tempAvg, day.month);
+
+      let isWet = day.isWet;
+      let weatherLabel = day.weatherLabel;
+      if (appState.ootd.weatherOverride === 'wet') {
+        isWet = true;
+        weatherLabel = '비/눈(테스트)';
+      } else if (appState.ootd.weatherOverride === 'clear') {
+        isWet = false;
+        weatherLabel = '맑음(테스트)';
+      }
+
+      const defaultSit = day.isHoliday ? 'activity' : 'business';
+      const situation = appState.ootd.situation || defaultSit;
+
+      return {
+        day,
+        dateStr: day.dateStr,
+        isHoliday: day.isHoliday,
+        holidayName: day.holidayName,
+        season,
+        tempMax: day.tempMax,
+        tempMin: day.tempMin,
+        tempAvg: day.tempAvg,
+        isWet,
+        weatherIcon: isWet ? '🌧️' : day.icon,
+        weatherLabel,
+        situation,
+      };
+    }
+
+    let lastOotdRecByUid = {};
+
+    /** 상황별 원점수에 오늘의 계절·기온·우천 조건을 더해 OOTD 원점수 산출 */
+    function evaluateOotdComboRaw(combo, ctx) {
+      const sitDetail = combo.eval.situations[ctx.situation];
+      let rawScore = sitDetail.rawScore;
+      const reasons = [];
+
+      const top = combo.top;
+      const bot = combo.bottom;
+      const shoe = combo.shoe;
+
+      // 1) 계절·기온 적합성 보정
+      if (ctx.season === 'summer') {
+        if (top.styleType === 'short_tee') {
+          rawScore += 9;
+          reasons.push('여름 기온에 쾌적한 반팔티');
+        } else if (top.styleType.startsWith('shirt_')) {
+          rawScore += 4.5;
+          reasons.push('소매 롤업으로 시원한 논아이론 셔츠');
+        } else if (ctx.tempMax >= 27) {
+          rawScore -= 14;
+          reasons.push('한여름엔 니트 상의가 다소 더울 수 있음');
+        }
+
+        if (bot.materialKey === 'warm_fleece') {
+          rawScore -= 36;
+          reasons.push('겨울 기모 팬츠는 여름에 부적합');
+        } else if (bot.materialKey === 'kando_slacks') {
+          rawScore += 3;
+        }
+
+        // 여름철 통기성·쾌적함 좋은 신발(고워크 · 맥스쿠셔닝) 가점
+        if (shoe.materialKey === 'archfit_walk') {
+          rawScore += 5;
+          reasons.push('여름철 통기성 좋은 061 고워크');
+        } else if (shoe.materialKey === 'max_cushion') {
+          rawScore += 5;
+          reasons.push('여름철 쾌적한 051 맥스쿠셔닝');
+        }
+      } else if (ctx.season === 'winter') {
+        if (top.styleType === 'short_tee') {
+          rawScore -= 34;
+          reasons.push('겨울 기온엔 반팔티가 추움');
+        } else if (top.materialKey === 'surf_knit' || top.materialKey === 'pearl_knit') {
+          rawScore += 6.5;
+          reasons.push('겨울 기온에 보온감 좋은 니트 상의');
+        } else if (top.styleType.startsWith('shirt_')) {
+          rawScore += 2.5;
+        }
+
+        if (bot.materialKey === 'warm_fleece' && ctx.situation === 'activity') {
+          rawScore += 10.5;
+          reasons.push('겨울 야외 활동에 최적인 기모 웜이지 팬츠');
+        }
+      } else {
+        // 봄·가을 간절기 보정
+        if (
+          top.materialKey === 'surf_knit' ||
+          top.materialKey === 'pearl_knit' ||
+          top.styleType.startsWith('shirt_')
+        ) {
+          rawScore += 4;
+          reasons.push('간절기 기온에 딱 맞는 긴팔 레이어');
+        } else if (top.styleType === 'short_tee' && ctx.tempAvg < 20) {
+          rawScore -= 14;
+          reasons.push('간절기엔 반팔티 단독 착용이 서늘함');
+        }
+
+        if (bot.materialKey === 'warm_fleece') {
+          rawScore -= 22;
+          reasons.push('기모 웜이지 팬츠는 간절기에 다소 더움');
+        }
+      }
+
+      // 2) 신발 상황 · 우천/눈 날씨 보정 (031 가르자 액티비티·비/눈 감점)
+      if (shoe.materialKey === 'suede_loafer' && ctx.situation === 'activity') {
+        rawScore -= 12;
+        reasons.unshift('액티비티 활동엔 031 가르자 로퍼 부적합');
+      }
+
+      if (ctx.isWet) {
+        if (shoe.wetSensitive) {
+          rawScore -= 22;
+          reasons.unshift('비·눈 예보로 031 가르자 오염 주의');
+        } else if (shoe.materialKey === 'archfit_walk') {
+          rawScore += 8;
+          reasons.unshift('비·눈 오는 날 든든한 061 올블랙 아치핏');
+        } else if (shoe.materialKey === 'max_cushion') {
+          rawScore += 5;
+          reasons.unshift('우천 이동에도 발이 편한 051 맥스쿠셔닝');
+        }
+      } else if (shoe.materialKey === 'suede_loafer' && ctx.situation === 'business') {
+        rawScore += 3;
+        reasons.push('맑은 출근길 포인트 031 초콜릿 로퍼');
+      }
+
+      const reason = reasons[0] || combo.eval.colorNote;
+
+      return {
+        combo,
+        ootdRawScore: Number(rawScore.toFixed(2)),
+        reason,
+      };
+    }
+
+    /** 전체 162조합 기준으로 오늘의 OOTD 10/25/35/20/10 별점 및 100점 만점 비례 환산 점수 보정 후 TOP 10 추출
+     *  - 정렬 기준: 'stars'(별 기준) 또는 'score'(점수 기준)
+     *  - 동점 구간(예: 별 5개 내, 또는 같은 점수 내)은 점수로 줄세우지 않고 완전 랜덤
+     */
+    function getOotdRecommendations(ctx) {
+      // 1) 3개 영역(비즈니스·캐주얼·액티비티) 전체 486개에 대해 오늘 날씨 원점수 산출 후 통합 분위수(10/25/35/20/10) 적용
+      const sitKeys = ['business', 'casual', 'activity'];
+      const allThreeRawScores = [];
+      let currentSitRaw = [];
+
+      sitKeys.forEach((sitKey) => {
+        const sitCtx = sitKey === ctx.situation ? ctx : { ...ctx, situation: sitKey };
+        const list = ALL_COMBOS.map((combo) => evaluateOotdComboRaw(combo, sitCtx));
+        list.forEach((e) => allThreeRawScores.push(e.ootdRawScore));
+        if (sitKey === ctx.situation) currentSitRaw = list;
+      });
+
+      const ootdTh = computeQuantileThresholds(allThreeRawScores);
+
+      // 당일 3영역 통합 486개의 최저~최고 원점수를 비례 환산(최고 조합 = 100점, 상위 뭉침 해소)
+      const minRaw = Math.min(...allThreeRawScores);
+      const maxRaw = Math.max(...allThreeRawScores);
+      const span = Math.max(1, maxRaw - minRaw);
+      const floorScore = clamp(Math.round(minRaw), 15, 35);
+
+      lastOotdRecByUid = {};
+      const allCalibrated = currentSitRaw.map((entry) => {
+        const isChunky = entry.combo.shoe.materialKey === 'max_cushion';
+        let stars = rawScoreToQuantileStars(entry.ootdRawScore, ootdTh);
+        // 비즈니스 출근 시 051 맥스쿠셔닝은 최대 4★ 상한 유지
+        if (ctx.situation === 'business' && isChunky) {
+          stars = Math.min(stars, 4);
+        }
+        const normalized = floorScore + ((entry.ootdRawScore - minRaw) / span) * (100 - floorScore);
+        const ootdScore = clamp(Math.round(normalized), floorScore, 100);
+        const word = getWordForRating(ctx.situation, stars, isChunky);
+        const rec = {
+          combo: entry.combo,
+          ootdRawScore: entry.ootdRawScore,
+          ootdScore,
+          stars,
+          word,
+          reason: entry.reason,
+        };
+        lastOotdRecByUid[entry.combo.uid] = rec;
+        return rec;
+      });
+
+      // 2) 보유/전체 모드 필터 적용 (별점은 전체 162조합 기준 그대로 유지)
+      const pool = appState.ootd.ownedOnly
+        ? allCalibrated.filter((r) => r.combo.isOwned)
+        : allCalibrated;
+
+      // 3) 동점 구간 완전 랜덤: 먼저 셔플한 뒤, 선택 기준(별 또는 정수 점수) 하나로만 안정 정렬
+      const shuffled = shuffleArray(pool);
+      if (appState.ootd.sortBy === 'score') {
+        shuffled.sort((a, b) => b.ootdScore - a.ootdScore);
+      } else {
+        shuffled.sort((a, b) => b.stars - a.stars);
+      }
+
+      // 4) 상위 10개 선정 시 동일 상의 과다 반복 방지
+      const picked = [];
+      const topCount = {};
+      for (const entry of shuffled) {
+        const tid = entry.combo.top.id;
+        if ((topCount[tid] || 0) >= 2 && shuffled.length > 14) continue;
+        picked.push(entry);
+        topCount[tid] = (topCount[tid] || 0) + 1;
+        if (picked.length >= 10) break;
+      }
+
+      if (picked.length < 10) {
+        const usedIds = new Set(picked.map((p) => p.combo.uid));
+        for (const entry of shuffled) {
+          if (!usedIds.has(entry.combo.uid)) {
+            picked.push(entry);
+            usedIds.add(entry.combo.uid);
+            if (picked.length >= 10) break;
+          }
+        }
+      }
+      return picked;
+    }
+
+    /** 1번 탭 전체 UI 렌더링 */
+    function renderOotdView() {
+      const ctx = getCurrentOotdContext();
+
+      // 1) 날짜 & 휴일/평일 뱃지
+      const dateTitleEl = document.getElementById('ootd-date-title');
+      const dayBadgeEl = document.getElementById('ootd-day-badge');
+      const sourceEl = document.getElementById('ootd-weather-source');
+      const modeBtnEl = document.getElementById('btn-ootd-weather-mode');
+      const sortModeBtnEl = document.getElementById('btn-ootd-sort-mode');
+      const ownedBtnEl = document.getElementById('btn-ootd-owned-only');
+      const summaryEl = document.getElementById('ootd-summary-text');
+
+      if (dateTitleEl) {
+        dateTitleEl.textContent = `${ctx.day.month}.${ctx.day.day} (${ctx.day.dowKo}) ${ctx.weatherIcon} ${ctx.tempMin}°/${ctx.tempMax}°`;
+      }
+      if (dayBadgeEl) {
+        if (ctx.holidayName) {
+          dayBadgeEl.textContent = ctx.holidayName;
+          dayBadgeEl.className = 'shrink-0 rounded-md border border-ink bg-rose-100 px-1.5 py-0.5 text-[9.5px] font-extrabold text-rose-800';
+        } else if (ctx.isHoliday) {
+          dayBadgeEl.textContent = '주말';
+          dayBadgeEl.className = 'shrink-0 rounded-md border border-ink bg-rose-100 px-1.5 py-0.5 text-[9.5px] font-extrabold text-rose-800';
+        } else {
+          dayBadgeEl.textContent = '평일';
+          dayBadgeEl.className = 'shrink-0 rounded-md border border-ink bg-sky-100 px-1.5 py-0.5 text-[9.5px] font-extrabold text-sky-900';
+        }
+      }
+      if (sourceEl) sourceEl.textContent = weatherSourceLabel;
+
+      if (modeBtnEl) {
+        if (appState.ootd.weatherOverride === 'wet') {
+          modeBtnEl.textContent = '우천테스트';
+          modeBtnEl.className = 'rounded-lg border-2 border-ink bg-sky-200 px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5';
+        } else if (appState.ootd.weatherOverride === 'clear') {
+          modeBtnEl.textContent = '맑음테스트';
+          modeBtnEl.className = 'rounded-lg border-2 border-ink bg-amber-200 px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5';
+        } else {
+          modeBtnEl.textContent = '자동날씨';
+          modeBtnEl.className = 'rounded-lg border-2 border-ink bg-parchment px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5';
+        }
+      }
+
+      if (sortModeBtnEl) {
+        const isScore = appState.ootd.sortBy === 'score';
+        sortModeBtnEl.textContent = isScore ? '점수순' : '★별순';
+        sortModeBtnEl.className = isScore
+          ? 'rounded-lg border-2 border-ink bg-sky-100 px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5'
+          : 'rounded-lg border-2 border-ink bg-amber-100 px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5';
+      }
+
+      if (ownedBtnEl) {
+        ownedBtnEl.textContent = appState.ootd.ownedOnly ? '보유' : '전체';
+        ownedBtnEl.className = appState.ootd.ownedOnly
+          ? 'rounded-lg border-2 border-ink bg-gold px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5'
+          : 'rounded-lg border-2 border-ink bg-parchment px-1.5 py-0.5 text-[9.5px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5';
+      }
+
+      // 2) 7일 날씨 스트립 렌더링
+      const stripEl = document.getElementById('ootd-week-strip');
+      if (stripEl) {
+        stripEl.innerHTML = weeklyForecast
+          .map((d, idx) => {
+            const active = idx === appState.ootd.selectedDayIdx;
+            const dayColor = d.isHoliday ? 'text-rose-700' : 'text-ink';
+            return `
+              <button
+                type="button"
+                data-day-idx="${idx}"
+                class="ootd-day-btn flex shrink-0 flex-col items-center rounded-xl border-2 px-2 py-1 text-center transition ${
+                  active
+                    ? 'border-ink bg-gold shadow-[2px_2px_0_#242938]'
+                    : 'border-ink/25 bg-parchment/70 hover:bg-parchment'
+                }"
+              >
+                <span class="text-[9.5px] font-black leading-tight ${dayColor}">${idx === 0 ? '오늘' : `${d.day}(${d.dowKo})`}</span>
+                <span class="my-0.5 text-[13px] leading-none">${d.icon}</span>
+                <span class="text-[9px] font-extrabold leading-none text-ink/85">${d.tempMin}°/${d.tempMax}°</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      // 3) 상황 3탭 활성 스타일
+      document.querySelectorAll('.ootd-sit-btn').forEach((btn) => {
+        const sit = btn.dataset.ootdSit;
+        const active = sit === ctx.situation;
+        btn.className = active
+          ? 'ootd-sit-btn rounded-xl border-2 border-ink bg-gold py-1.5 text-center text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5'
+          : 'ootd-sit-btn rounded-xl border-2 border-ink/40 bg-cream py-1.5 text-center text-[11px] font-extrabold text-ink/75 shadow-[1.5px_1.5px_0_rgba(36,41,56,0.25)] transition active:translate-y-0.5';
+      });
+
+      // 4) 상황 요약 문구
+      const seasonKo = ctx.season === 'summer' ? '여름' : ctx.season === 'winter' ? '겨울' : '봄·가을';
+      const sitKo = ctx.situation === 'business' ? '비즈니스' : ctx.situation === 'casual' ? '캐주얼' : '액티비티';
+      const sortKo = appState.ootd.sortBy === 'score' ? '점수기준' : '별기준';
+      if (summaryEl) {
+        summaryEl.textContent = `${seasonKo}·${sitKo} TOP10 (${sortKo}·동점랜덤)`;
+      }
+
+      // 5) 추천 TOP 10 카드 렌더링 (한 줄 1개)
+      const listEl = document.getElementById('ootd-list-container');
+      if (!listEl) return;
+      const recs = getOotdRecommendations(ctx);
+
+      if (recs.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border-2 border-dashed border-ink/30 bg-parchment/50 p-6 text-center text-[12px] font-bold text-ink/60">
+            조건에 맞는 추천 조합이 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      const isScoreMode = appState.ootd.sortBy === 'score';
+
+      listEl.innerHTML = recs
+        .map((rec, i) => {
+          const { combo, stars, ootdScore, word, reason } = rec;
+          const ev = combo.eval;
+          const rankBadge =
+            i === 0
+              ? 'bg-gold text-ink'
+              : i === 1
+                ? 'bg-amber-100 text-ink'
+                : i === 2
+                  ? 'bg-parchment text-ink'
+                  : 'bg-cream text-ink/75';
+          const plannedTag = !combo.isOwned
+            ? '<span class="rounded border border-amber-700/40 bg-amber-50 px-1 py-0.5 text-[8.5px] font-extrabold text-amber-800">예정포함</span>'
+            : '';
+
+          return `
+            <button
+              type="button"
+              data-ootd-uid="${combo.uid}"
+              class="ootd-rec-card flex w-full items-stretch gap-2.5 rounded-2xl border-2 border-ink bg-cream p-2.5 text-left shadow-[3px_3px_0_#242938] transition active:translate-y-0.5"
+            >
+              <!-- 왼쪽: 2D 도트 전신 캐릭터 -->
+              <div class="relative flex w-[78px] shrink-0 flex-col items-center justify-end rounded-xl border-2 border-ink/20 bg-parchment/55 pb-1.5 pt-2">
+                <span class="absolute left-1 top-1 rounded-md border border-ink px-1 py-0.2 text-[9px] font-black ${rankBadge}">#${i + 1}</span>
+                <svg viewBox="0 0 36 56" class="pixel-art h-[106px] w-auto aspect-[36/56]">
+                  ${buildMingyuPixelSVG(appState.character, combo)}
+                </svg>
+              </div>
+
+              <!-- 오른쪽: 별점 + 점수 · 컨셉 워드 · 날씨/배색 이유 · 3부위 아이템 -->
+              <div class="flex min-w-0 flex-1 flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-1">
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="text-[11.5px] font-black tracking-tighter ${isScoreMode ? 'text-amber-500/80' : 'text-amber-500'}">${renderStarsText(stars)}</span>
+                      <span class="rounded-md border px-1.5 py-0.2 text-[9.5px] font-black ${
+                        isScoreMode
+                          ? 'border-ink bg-sky-100 text-ink'
+                          : 'border-ink/30 bg-parchment text-ink/85'
+                      }">${ootdScore}점</span>
+                      <span class="rounded-md border border-ink bg-gold/90 px-1.5 py-0.2 text-[9.5px] font-black text-ink">${word}</span>
+                    </div>
+                    ${plannedTag}
+                  </div>
+                  <p class="mt-1 line-clamp-1 text-[10.5px] font-bold text-ink/85">${reason}</p>
+                  <div class="mt-1 flex flex-wrap items-center gap-1 text-[9.5px] font-extrabold">
+                    <span class="rounded bg-parchment px-1.5 py-0.5 text-accent">🎨 색 ${ev.colorScore}</span>
+                    <span class="rounded bg-parchment px-1.5 py-0.5 text-emerald-700">🧵 재 ${ev.matScore}</span>
+                    <span class="rounded bg-parchment px-1.5 py-0.5 text-ink/80">⚖️ 베 ${ev.baseScore}</span>
+                  </div>
+                </div>
+
+                <div class="mt-1.5 space-y-0.5 border-t border-ink/15 pt-1.5 text-[10px] font-bold text-ink">
+                  <div class="truncate"><span class="text-ink/50">상의</span> ${combo.top.shortName} <span class="text-[9px] text-ink/50">(${combo.top.color})</span></div>
+                  <div class="truncate"><span class="text-ink/50">하의</span> ${combo.bottom.shortName} <span class="text-[9px] text-ink/50">(${combo.bottom.color})</span></div>
+                  <div class="truncate"><span class="text-ink/50">신발</span> ${combo.shoe.shortName} <span class="text-[9px] text-ink/50">(${combo.shoe.color})</span></div>
+                </div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================================
+       7. 2번 탭: 나의 캐릭터 '민규' 렌더링
+       ========================================================================= */
+    function renderCharacterView() {
+      const ch = appState.character;
+      const tier = getBodyTier(ch.weight);
+
+      const spriteEl = document.getElementById('char-sprite');
+      const shadowEl = document.getElementById('char-shadow');
+      const tierBadgeEl = document.getElementById('char-tier-badge');
+      const weightDisplayEl = document.getElementById('weight-display');
+      const statsLineEl = document.getElementById('weight-stats-line');
+      const sliderEl = document.getElementById('weight-slider');
+      const progressEl = document.getElementById('weight-progress-bar');
+
+      if (spriteEl) {
+        spriteEl.innerHTML = buildMingyuPixelSVG(ch, {
+          top: ITEM_MAP['top_489692'],
+          bottom: ITEM_MAP['bot_dg'],
+          shoe: ITEM_MAP['shoe_051'],
+        });
+      }
+      if (shadowEl) shadowEl.style.width = `${tier.shadowW}px`;
+      if (tierBadgeEl) tierBadgeEl.textContent = `${ch.weight}kg · ${tier.label.split(' ')[0]}`;
+      if (weightDisplayEl) weightDisplayEl.textContent = `${ch.weight}kg`;
+      if (sliderEl) sliderEl.value = String(ch.weight);
+
+      const bmi = (ch.weight / (1.83 * 1.83)).toFixed(1);
+      const progressPct = Math.round(clamp(((96 - ch.weight) / (96 - 84)) * 100, 0, 100));
+      if (statsLineEl) statsLineEl.textContent = `BMI ${bmi} · 목표 ${progressPct}%`;
+      if (progressEl) progressEl.style.width = `${progressPct}%`;
+
+      // 프리셋 버튼 강조
+      document.querySelectorAll('.weight-preset-btn').forEach((btn) => {
+        const w = Number(btn.dataset.weight);
+        btn.className =
+          w === ch.weight
+            ? 'weight-preset-btn rounded-lg border-2 border-ink bg-gold py-1 text-[10px] font-extrabold text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5'
+            : 'weight-preset-btn rounded-lg border-2 border-ink/50 bg-parchment py-1 text-[10px] font-extrabold text-ink/80 active:translate-y-0.5';
+      });
+
+      // 턱수염 / 선글라스 ON-OFF 토글 버튼
+      const beardBtn = document.getElementById('btn-toggle-beard');
+      const beardPill = document.getElementById('beard-pill');
+      if (beardBtn && beardPill) {
+        beardBtn.classList.toggle('bg-gold/30', ch.beard);
+        beardBtn.classList.toggle('bg-cream', !ch.beard);
+        beardPill.textContent = ch.beard ? 'ON' : 'OFF';
+        beardPill.className = ch.beard
+          ? 'rounded-lg border border-ink bg-gold px-2 py-0.5 text-[10px] font-black text-ink'
+          : 'rounded-lg border border-ink/40 bg-parchment px-2 py-0.5 text-[10px] font-black text-ink/60';
+      }
+
+      const sunBtn = document.getElementById('btn-toggle-sunglasses');
+      const sunPill = document.getElementById('sunglasses-pill');
+      if (sunBtn && sunPill) {
+        sunBtn.classList.toggle('bg-gold/30', ch.sunglasses);
+        sunBtn.classList.toggle('bg-cream', !ch.sunglasses);
+        sunPill.textContent = ch.sunglasses ? 'ON' : 'OFF';
+        sunPill.className = ch.sunglasses
+          ? 'rounded-lg border border-ink bg-gold px-2 py-0.5 text-[10px] font-black text-ink'
+          : 'rounded-lg border border-ink/40 bg-parchment px-2 py-0.5 text-[10px] font-black text-ink/60';
+      }
+    }
+
+    /* =========================================================================
+       8. 3번 탭: 보유 ITEM 도트 도감 렌더링
+       ========================================================================= */
+    const USAGE_BADGE_STYLE = {
+      비즈니스: 'bg-sky-100 text-sky-900 border-sky-800/30',
+      캐주얼: 'bg-amber-100 text-amber-900 border-amber-800/30',
+      액티비티: 'bg-emerald-100 text-emerald-900 border-emerald-800/30',
+    };
+
+    function switchItemCategory(cat) {
+      appState.itemCat = cat;
+      expandedItemId = null;
+      renderItemView();
+    }
+
+    function toggleItemDetail(itemId) {
+      expandedItemId = expandedItemId === itemId ? null : itemId;
+      renderItemView();
+    }
+
+    function equipItemAndPreview(itemId) {
+      const item = ITEM_MAP[itemId];
+      if (!item) return;
+      const outfit = {
+        top: item.category === 'top' ? item : ITEM_MAP['top_489692'],
+        bottom: item.category === 'bottom' ? item : ITEM_MAP['bot_dg'],
+        shoe: item.category === 'shoe' ? item : ITEM_MAP['shoe_051'],
+      };
+      openFittingModal(outfit, null);
+    }
+
+    function renderItemView() {
+      const cat = appState.itemCat;
+      document.querySelectorAll('.item-cat-btn').forEach((btn) => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'item-cat-btn rounded-xl border-2 border-ink bg-gold py-2 text-center text-[12px] font-extrabold text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5'
+          : 'item-cat-btn rounded-xl border-2 border-ink/40 bg-cream py-2 text-center text-[12px] font-extrabold text-ink/75 shadow-[1.5px_1.5px_0_rgba(36,41,56,0.25)] transition active:translate-y-0.5';
+      });
+
+      const listEl = document.getElementById('item-list-container');
+      if (!listEl) return;
+      const list = ITEMS[cat] || [];
+
+      listEl.innerHTML = list
+        .map((raw) => {
+          const item = ITEM_MAP[raw.id];
+          const isExpanded = expandedItemId === item.id;
+          const usageCls = USAGE_BADGE_STYLE[item.usage] || 'bg-parchment text-ink border-ink/30';
+          const dur = item.durability;
+          const durColor =
+            dur === null ? 'bg-ink/25' : dur >= 80 ? 'bg-emerald-500' : dur >= 60 ? 'bg-amber-400' : 'bg-rose-500';
+          const sp = item.sitPoints || { business: 50, casual: 50, activity: 50 };
+          const sitStats = {
+            business: { score: sp.business, stars: itemPointToStars(sp.business) },
+            casual: { score: sp.casual, stars: itemPointToStars(sp.casual) },
+            activity: { score: sp.activity, stars: itemPointToStars(sp.activity) },
+          };
+          const chipTone = (stars) =>
+            stars >= 4
+              ? 'border-ink/40 bg-gold/45 text-ink'
+              : stars === 3
+                ? 'border-ink/25 bg-parchment text-ink/85'
+                : 'border-ink/15 bg-parchment/45 text-ink/50';
+
+          return `
+            <div class="rounded-2xl border-2 border-ink bg-cream p-2.5 shadow-[3px_3px_0_#242938]">
+              <button
+                type="button"
+                data-item-toggle="${item.id}"
+                class="item-card-toggle flex w-full items-center gap-2.5 text-left"
+              >
+                <!-- 2D 도트 아이템 아이콘 -->
+                <div class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-ink/25 bg-parchment/75 p-1">
+                  ${buildItemIconSVG(item)}
+                  ${
+                    item.qty > 1
+                      ? `<span class="absolute -right-1.5 -top-1.5 rounded-md border border-ink bg-gold px-1 py-0.2 text-[9px] font-black text-ink">x${item.qty}</span>`
+                      : ''
+                  }
+                </div>
+
+                <!-- 핵심 정보 -->
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="rounded-md border px-1.5 py-0.5 text-[9px] font-extrabold ${usageCls}">${item.usage}</span>
+                    <span class="text-[9.5px] font-bold text-ink/55">${item.brand}</span>
+                    ${
+                      item.planned
+                        ? '<span class="rounded-md border border-amber-700/40 bg-amber-100 px-1 py-0.5 text-[8.5px] font-black text-amber-900">구매 예정</span>'
+                        : ''
+                    }
+                    ${
+                      item.repairNeeded
+                        ? '<span class="rounded-md border border-rose-700/40 bg-rose-100 px-1 py-0.5 text-[8.5px] font-black text-rose-800">수리 필요</span>'
+                        : ''
+                    }
+                  </div>
+                  <div class="mt-0.5 truncate text-[12px] font-black text-ink">${item.name}</div>
+                  <div class="mt-0.5 flex items-center justify-between gap-2 text-[10px] font-bold text-ink/70">
+                    <span class="truncate">${item.color} · ${item.size}</span>
+                    <span class="shrink-0 text-[9.5px] text-ink/50">${isExpanded ? '접기 ▲' : '상세 ▾'}</span>
+                  </div>
+
+                  <!-- RPG 내구도 게이지 -->
+                  <div class="mt-1 flex items-center gap-1.5">
+                    <span class="text-[9px] font-extrabold text-ink/55">내구</span>
+                    <div class="h-1.5 flex-1 overflow-hidden rounded-full border border-ink/30 bg-parchment">
+                      <div class="h-full ${durColor}" style="width: ${dur !== null ? dur : 100}%"></div>
+                    </div>
+                    <span class="w-6 text-right text-[9px] font-black text-ink/70">${dur !== null ? dur : '-'}</span>
+                  </div>
+
+                  <!-- 상황별 적합도 점수 요약 (비즈니스 · 캐주얼 · 액티비티) -->
+                  <div class="mt-1.5 grid grid-cols-3 gap-1">
+                    <span class="rounded-md border px-1 py-0.5 text-center text-[9px] font-extrabold ${chipTone(sitStats.business.stars)}">💼 ${sitStats.business.score}</span>
+                    <span class="rounded-md border px-1 py-0.5 text-center text-[9px] font-extrabold ${chipTone(sitStats.casual.stars)}">☕ ${sitStats.casual.score}</span>
+                    <span class="rounded-md border px-1 py-0.5 text-center text-[9px] font-extrabold ${chipTone(sitStats.activity.stars)}">🏕️ ${sitStats.activity.score}</span>
+                  </div>
+                </div>
+              </button>
+
+              ${
+                isExpanded
+                  ? `
+                <div class="mt-2.5 space-y-1.5 border-t-2 border-dashed border-ink/20 pt-2 text-[10.5px]">
+                  <!-- 상황별 적합도 상세 (점수 + 1~5 별점) -->
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[
+                      { key: 'business', icon: '💼', label: '비즈니스' },
+                      { key: 'casual', icon: '☕', label: '캐주얼' },
+                      { key: 'activity', icon: '🏕️', label: '액티비티' },
+                    ]
+                      .map((s) => {
+                        const st = sitStats[s.key];
+                        const barColor =
+                          st.stars >= 4 ? 'bg-gold' : st.stars === 3 ? 'bg-accent/70' : 'bg-ink/30';
+                        return `
+                          <div class="rounded-xl border border-ink/25 bg-parchment/60 p-1.5 text-center">
+                            <div class="text-[9.5px] font-black text-ink">${s.icon} ${s.label}</div>
+                            <div class="mt-0.5 text-[11px] font-black text-ink">${st.score}점</div>
+                            <div class="text-[9px] font-black tracking-tighter text-amber-500">${renderStarsText(st.stars)}</div>
+                            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full border border-ink/25 bg-cream">
+                              <div class="h-full ${barColor}" style="width: ${st.score}%"></div>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-parchment/70 p-2 font-bold text-ink/85">
+                    <div><span class="text-ink/50">품번</span> ${item.code}</div>
+                    <div><span class="text-ink/50">구매</span> ${item.purchased}</div>
+                    <div><span class="text-ink/50">가격</span> ${item.price}</div>
+                    <div><span class="text-ink/50">빈도</span> ${item.freq}</div>
+                  </div>
+                  <div class="space-y-0.5 px-0.5 font-medium text-ink/80">
+                    <div><strong class="text-ink">재질·특징:</strong> ${item.materialLabel} / ${item.feature}</div>
+                    ${item.idealUse ? `<div><strong class="text-ink">활용:</strong> ${item.idealUse}</div>` : ''}
+                    ${item.note ? `<div class="text-rose-700"><strong>비고:</strong> ${item.note}</div>` : ''}
+                  </div>
+                  <button
+                    type="button"
+                    data-equip-id="${item.id}"
+                    class="item-equip-btn mt-1 w-full rounded-xl border-2 border-ink bg-gold py-1.5 text-center text-[11px] font-black text-ink shadow-[2px_2px_0_#242938] active:translate-y-0.5"
+                  >
+                    ✨ 민규에게 입혀보기
+                  </button>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================================
+       9. 4번 탭: 전체 조합 (다중 필터 + 2열 베이스 별점 갤러리)
+       ========================================================================= */
+    function getSelectedListByCat(cat) {
+      if (cat === 'top') return appState.combo.selectedTops;
+      if (cat === 'bottom') return appState.combo.selectedBottoms;
+      return appState.combo.selectedShoes;
+    }
+
+    function toggleComboFilterItem(cat, itemId) {
+      const list = getSelectedListByCat(cat);
+      const idx = list.indexOf(itemId);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(itemId);
+      renderComboView();
+    }
+
+    function renderComboFilterDrawer() {
+      const drawerEl = document.getElementById('combo-filter-drawer');
+      const titleEl = document.getElementById('combo-filter-drawer-title');
+      const optEl = document.getElementById('combo-filter-options');
+      const activeCat = appState.combo.activeDrawer;
+
+      if (!drawerEl || !optEl) return;
+      if (!activeCat) {
+        drawerEl.classList.add('hidden');
+        return;
+      }
+
+      drawerEl.classList.remove('hidden');
+      const catKo = activeCat === 'top' ? '상의' : activeCat === 'bottom' ? '하의' : '신발';
+      const selected = getSelectedListByCat(activeCat);
+      if (titleEl) {
+        titleEl.textContent = `${catKo} 다중 선택 (${selected.length > 0 ? `${selected.length}개 선택` : '전체'})`;
+      }
+
+      optEl.innerHTML = ITEMS[activeCat]
+        .map((raw) => {
+          const item = ITEM_MAP[raw.id];
+          const checked = selected.includes(item.id);
+          return `
+            <button
+              type="button"
+              data-filter-cat="${activeCat}"
+              data-filter-id="${item.id}"
+              class="combo-filter-opt flex items-center gap-1.5 rounded-xl border-2 px-2 py-1 text-left transition ${
+                checked
+                  ? 'border-ink bg-gold shadow-[1.5px_1.5px_0_#242938]'
+                  : 'border-ink/30 bg-cream hover:bg-parchment'
+              }"
+            >
+              <span class="h-6 w-6 shrink-0">${buildItemIconSVG(item)}</span>
+              <span class="min-w-0 flex-1 truncate text-[10px] font-extrabold text-ink">${item.shortName}</span>
+              <span class="text-[10px] font-black ${checked ? 'text-ink' : 'text-ink/25'}">${checked ? '✓' : '+'}</span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function appendComboBatch() {
+      const gridEl = document.getElementById('combo-grid');
+      const moreWrap = document.getElementById('combo-load-more-wrap');
+      const moreBtn = document.getElementById('btn-combo-load-more');
+      if (!gridEl) return;
+
+      const nextSlice = comboFilteredCache.slice(comboRenderedCount, comboRenderedCount + COMBO_BATCH_SIZE);
+      const html = nextSlice
+        .map((combo) => {
+          const ev = combo.eval;
+          return `
+            <button
+              type="button"
+              data-combo-uid="${combo.uid}"
+              class="combo-card flex flex-col rounded-2xl border-2 border-ink bg-cream p-2 text-left shadow-[2.5px_2.5px_0_#242938] transition active:translate-y-0.5"
+            >
+              <!-- 상단: 베이스 별점(1~5) + 워드 -->
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10.5px] font-black tracking-tighter text-amber-500">${renderStarsText(ev.baseStars)}</span>
+                <span class="rounded border border-ink/60 bg-gold/80 px-1 py-0.2 text-[8.5px] font-black text-ink">${ev.baseWord}</span>
+              </div>
+
+              <!-- 중앙: 2D 도트 전신 캐릭터 -->
+              <div class="my-1.5 flex items-end justify-center rounded-xl border border-ink/15 bg-parchment/55 py-1.5">
+                <svg viewBox="0 0 36 56" class="pixel-art h-[96px] w-auto aspect-[36/56]">
+                  ${buildMingyuPixelSVG(appState.character, combo)}
+                </svg>
+              </div>
+              <!-- 하단: 컬러·재질·베이스 점수 & 아이템 요약 -->
+              <div class="flex items-center justify-between text-[8.5px] font-extrabold">
+                <span class="text-accent">색 ${ev.colorScore}</span>
+                <span class="text-emerald-700">재 ${ev.matScore}</span>
+                <span class="text-ink/80">베 ${ev.baseScore}</span>
+              </div>
+              <div class="mt-0.5 truncate text-[9.5px] font-extrabold text-ink">${combo.top.shortName}</div>
+              <div class="truncate text-[9px] font-bold text-ink/70">${combo.bottom.shortName} · ${combo.shoe.shortName.split(' ')[0]}</div>
+            </button>
+          `;
+        })
+        .join('');
+
+      gridEl.insertAdjacentHTML('beforeend', html);
+      comboRenderedCount += nextSlice.length;
+
+      const remaining = comboFilteredCache.length - comboRenderedCount;
+      if (moreWrap && moreBtn) {
+        if (remaining > 0) {
+          moreWrap.classList.remove('hidden');
+          moreBtn.textContent = `더 보기 (+${Math.min(COMBO_BATCH_SIZE, remaining)} / 남은 ${remaining}개)`;
+        } else {
+          moreWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderComboView() {
+      const { selectedTops, selectedBottoms, selectedShoes, activeDrawer, sortBy } = appState.combo;
+
+      // 상단 3개 카테고리 버튼 상태 업데이트
+      ['top', 'bottom', 'shoe'].forEach((cat) => {
+        const list = getSelectedListByCat(cat);
+        const subEl = document.getElementById(`combo-cat-sub-${cat}`);
+        const btnEl = document.querySelector(`.combo-cat-btn[data-combo-cat="${cat}"]`);
+        if (subEl) {
+          if (list.length === 0) {
+            subEl.textContent = `전체 (${ITEMS[cat].length})`;
+          } else if (list.length === 1) {
+            subEl.textContent = ITEM_MAP[list[0]].shortName;
+          } else {
+            subEl.textContent = `${ITEM_MAP[list[0]].shortName} 외 ${list.length - 1}`;
+          }
+        }
+        if (btnEl) {
+          const highlighted = activeDrawer === cat || list.length > 0;
+          btnEl.className = highlighted
+            ? 'combo-cat-btn rounded-xl border-2 border-ink bg-gold px-1.5 py-1.5 text-center shadow-[2px_2px_0_#242938] transition active:translate-y-0.5'
+            : 'combo-cat-btn rounded-xl border-2 border-ink/50 bg-cream px-1.5 py-1.5 text-center shadow-[1.5px_1.5px_0_rgba(36,41,56,0.25)] transition active:translate-y-0.5';
+        }
+      });
+
+      renderComboFilterDrawer();
+
+      // 다중 필터 적용
+      let filtered = ALL_COMBOS.filter((c) => {
+        if (selectedTops.length > 0 && !selectedTops.includes(c.top.id)) return false;
+        if (selectedBottoms.length > 0 && !selectedBottoms.includes(c.bottom.id)) return false;
+        if (selectedShoes.length > 0 && !selectedShoes.includes(c.shoe.id)) return false;
+        return true;
+      });
+
+      if (sortBy === 'rating') {
+        filtered = filtered.slice().sort((a, b) => {
+          if (b.eval.baseStars !== a.eval.baseStars) return b.eval.baseStars - a.eval.baseStars;
+          return b.eval.baseRaw - a.eval.baseRaw;
+        });
+      }
+
+      comboFilteredCache = filtered;
+      comboRenderedCount = 0;
+
+      const hasFilter = selectedTops.length > 0 || selectedBottoms.length > 0 || selectedShoes.length > 0;
+      const summaryEl = document.getElementById('combo-summary-text');
+      const resetBtn = document.getElementById('btn-combo-reset');
+      const sortBtn = document.getElementById('btn-combo-sort');
+      const gridEl = document.getElementById('combo-grid');
+
+      if (summaryEl) {
+        summaryEl.textContent = `${filtered.length}조합(베이스) · 클릭 시 상황별 별점`;
+      }
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !hasFilter);
+      }
+      if (sortBtn) {
+        sortBtn.textContent = sortBy === 'rating' ? '추천순' : '기본순';
+      }
+
+      if (gridEl) {
+        gridEl.innerHTML = '';
+        if (filtered.length === 0) {
+          gridEl.innerHTML = `
+            <div class="col-span-2 rounded-2xl border-2 border-dashed border-ink/30 bg-parchment/50 p-6 text-center text-[12px] font-bold text-ink/60">
+              선택한 필터에 해당하는 조합이 없습니다.
+            </div>
+          `;
+          const moreWrap = document.getElementById('combo-load-more-wrap');
+          if (moreWrap) moreWrap.classList.add('hidden');
+        } else {
+          appendComboBatch();
+        }
+      }
+    }
+
+    /* =========================================================================
+       10. 피팅룸 & 상황별 3종 별점 디테일 모달
+       ========================================================================= */
+    function openFittingModal(outfit, focusSit = null, ootdRec = null) {
+      const modal = document.getElementById('fitting-modal');
+      if (!modal) return;
+
+      const uid = `${outfit.top.id}__${outfit.bottom.id}__${outfit.shoe.id}`;
+      const precomputed = COMBO_BY_UID[uid];
+      const ev = precomputed ? precomputed.eval : evaluateComboFull(outfit.top, outfit.bottom, outfit.shoe);
+      const tier = getBodyTier(appState.character.weight);
+
+      // 상단 1줄 요약 바 (OOTD에서 열면 오늘 날씨 반영 별점, 아니면 베이스/상황 별점)
+      const barStarsEl = document.getElementById('fitting-bar-stars');
+      const barWordEl = document.getElementById('fitting-bar-word');
+      const barDescEl = document.getElementById('fitting-bar-desc');
+
+      if (ootdRec && focusSit) {
+        const sitName = focusSit === 'business' ? '비즈니스' : focusSit === 'casual' ? '캐주얼' : '액티비티';
+        if (barStarsEl) barStarsEl.textContent = renderStarsText(ootdRec.stars);
+        if (barWordEl) barWordEl.textContent = `오늘날씨 ${sitName} ${ootdRec.ootdScore}점 · ${ootdRec.word}`;
+        if (barDescEl) barDescEl.textContent = ootdRec.reason;
+      } else if (focusSit && ev.situations[focusSit]) {
+        const sitInfo = ev.situations[focusSit];
+        const sitName = focusSit === 'business' ? '비즈니스' : focusSit === 'casual' ? '캐주얼' : '액티비티';
+        if (barStarsEl) barStarsEl.textContent = renderStarsText(sitInfo.stars);
+        if (barWordEl) barWordEl.textContent = `${sitName} ${sitInfo.score}점 · ${sitInfo.word}`;
+        if (barDescEl) barDescEl.textContent = ev.colorNote;
+      } else {
+        if (barStarsEl) barStarsEl.textContent = renderStarsText(ev.baseStars);
+        if (barWordEl) barWordEl.textContent = `베이스 ${ev.baseScore}점 · ${ev.baseWord}`;
+        if (barDescEl) barDescEl.textContent = ev.colorNote;
+      }
+
+      // 대형 도트 캐릭터
+      const spriteEl = document.getElementById('fitting-sprite');
+      const shadowEl = document.getElementById('fitting-shadow');
+      if (spriteEl) spriteEl.innerHTML = buildMingyuPixelSVG(appState.character, outfit);
+      if (shadowEl) shadowEl.style.width = `${tier.shadowW}px`;
+
+      // 컬러 · 재질 · 베이스 점수 요약
+      const colorScoreEl = document.getElementById('fitting-color-score');
+      const matScoreEl = document.getElementById('fitting-material-score');
+      const baseScoreEl = document.getElementById('fitting-base-score');
+      const noteEl = document.getElementById('fitting-metric-note');
+      if (colorScoreEl) colorScoreEl.textContent = String(ev.colorScore);
+      if (matScoreEl) matScoreEl.textContent = String(ev.matScore);
+      if (baseScoreEl) baseScoreEl.textContent = String(ev.baseScore);
+      if (noteEl) noteEl.textContent = `${ev.colorNote} ${ev.matNote}`;
+
+      // 상황별 별점 & 점수 디테일 3종 (비즈니스 / 캐주얼 / 액티비티)
+      const sitGridEl = document.getElementById('fitting-sit-grid');
+      if (sitGridEl) {
+        const sitMeta = [
+          { key: 'business', icon: '💼', label: '비즈니스' },
+          { key: 'casual', icon: '☕', label: '캐주얼' },
+          { key: 'activity', icon: '🏕️', label: '액티비티' },
+        ];
+        sitGridEl.innerHTML = sitMeta
+          .map((s) => {
+            const d = ev.situations[s.key];
+            const isFocus = focusSit === s.key;
+            return `
+              <div class="rounded-xl border-2 p-1.5 text-center ${
+                isFocus ? 'border-ink bg-gold/45 shadow-[2px_2px_0_#242938]' : 'border-ink/25 bg-parchment/60'
+              }">
+                <div class="text-[9.5px] font-black text-ink">${s.icon} ${s.label}</div>
+                <div class="mt-0.5 text-[10px] font-black tracking-tighter text-amber-500">${renderStarsText(d.stars)}</div>
+                <div class="mt-0.5 text-[11px] font-black text-ink">${d.score}점</div>
+                <div class="text-[8.5px] font-extrabold text-ink/75">${d.word}</div>
+                <div class="mt-0.5 text-[8px] font-bold text-ink/50">아이템합 ${d.itemSum}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // 착용 아이템 3종 정보
+      const listEl = document.getElementById('fitting-outfit-list');
+      if (listEl) {
+        const rows = [
+          { label: '상의', item: ITEM_MAP[outfit.top.id] },
+          { label: '하의', item: ITEM_MAP[outfit.bottom.id] },
+          { label: '신발', item: ITEM_MAP[outfit.shoe.id] },
+        ];
+        listEl.innerHTML = rows
+          .map(
+            (r) => `
+            <div class="flex items-center gap-2 rounded-xl border border-ink/20 bg-parchment/45 px-2 py-1.5">
+              <div class="h-8 w-8 shrink-0 rounded-lg border border-ink/20 bg-cream p-0.5">
+                ${buildItemIconSVG(r.item)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1">
+                  <span class="rounded bg-ink/10 px-1 py-0.2 text-[8.5px] font-black text-ink/70">${r.label}</span>
+                  <span class="truncate text-[10.5px] font-extrabold text-ink">${r.item.name}</span>
+                </div>
+                <div class="truncate text-[9.5px] font-bold text-ink/65">${r.item.color} · ${r.item.materialLabel}${r.item.planned ? ' (구매 예정)' : ''}</div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      modal.classList.remove('pointer-events-none', 'opacity-0');
+      modal.classList.add('opacity-100');
+    }
+
+    function closeFittingModal() {
+      const modal = document.getElementById('fitting-modal');
+      if (!modal) return;
+      modal.classList.remove('opacity-100');
+      modal.classList.add('pointer-events-none', 'opacity-0');
+    }
+
+    /* =========================================================================
+       11. 탭 전환 · 이벤트 바인딩 · 앱 초기화
+       ========================================================================= */
+    const TAB_TITLES = {
+      ootd: '오늘의 OOTD',
+      character: '민규 캐릭터',
+      item: '보유 ITEM',
+      combo: '전체 162조합',
+    };
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+
+      const badge = document.getElementById('header-sub-badge');
+      if (badge) badge.textContent = TAB_TITLES[tabId] || "Min's OOTD";
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        const isTarget = panel.id === `tab-${tabId}`;
+        panel.classList.toggle('hidden', !isTarget);
+        panel.classList.toggle('flex', isTarget);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center justify-center rounded-xl border-2 border-ink bg-gold py-1.5 text-ink shadow-[2px_2px_0_#242938] transition active:translate-y-0.5'
+          : 'nav-btn flex flex-col items-center justify-center rounded-xl border-2 border-transparent bg-cream/70 py-1.5 text-ink/70 transition active:translate-y-0.5';
+      });
+
+      if (tabId === 'ootd') renderOotdView();
+      else if (tabId === 'character') renderCharacterView();
+      else if (tabId === 'item') renderItemView();
+      else if (tabId === 'combo') renderComboView();
+    }
+
+    function bindEvents() {
+      // 하단 4탭 네비게이션
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ----- TAB 1: OOTD 이벤트 -----
+      const weekStripEl = document.getElementById('ootd-week-strip');
+      if (weekStripEl) {
+        weekStripEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.ootd-day-btn');
+          if (!btn) return;
+          appState.ootd.selectedDayIdx = Number(btn.dataset.dayIdx) || 0;
+          // 다른 요일을 선택하면 해당 요일의 휴일/평일 기본 상황으로 자연스럽게 전환
+          appState.ootd.situation = null;
+          renderOotdView();
+        });
+      }
+
+      document.querySelectorAll('.ootd-sit-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.ootd.situation = btn.dataset.ootdSit;
+          renderOotdView();
+        });
+      });
+
+      const weatherModeBtn = document.getElementById('btn-ootd-weather-mode');
+      if (weatherModeBtn) {
+        weatherModeBtn.addEventListener('click', () => {
+          const order = ['auto', 'wet', 'clear'];
+          const next = order[(order.indexOf(appState.ootd.weatherOverride) + 1) % order.length];
+          appState.ootd.weatherOverride = next;
+          const labels = { auto: '자동 날씨 복귀', wet: '비/눈 오는 날 테스트', clear: '맑은 날 테스트' };
+          showToast(labels[next]);
+          renderOotdView();
+        });
+      }
+
+      const refreshWeatherBtn = document.getElementById('btn-ootd-refresh-weather');
+      if (refreshWeatherBtn) {
+        refreshWeatherBtn.addEventListener('click', () => fetchSeoulWeather(true));
+      }
+
+      const sortModeBtn = document.getElementById('btn-ootd-sort-mode');
+      if (sortModeBtn) {
+        sortModeBtn.addEventListener('click', () => {
+          appState.ootd.sortBy = appState.ootd.sortBy === 'stars' ? 'score' : 'stars';
+          saveState();
+          renderOotdView();
+          showToast(
+            appState.ootd.sortBy === 'score'
+              ? '점수 기준 정렬 (동점 랜덤)'
+              : '별 기준 정렬 (같은 별 내 랜덤)'
+          );
+        });
+      }
+
+      const shuffleBtn = document.getElementById('btn-ootd-shuffle');
+      if (shuffleBtn) {
+        shuffleBtn.addEventListener('click', () => {
+          renderOotdView();
+          showToast('동점 조합을 새로 랜덤 섞었습니다');
+        });
+      }
+
+      const ownedOnlyBtn = document.getElementById('btn-ootd-owned-only');
+      if (ownedOnlyBtn) {
+        ownedOnlyBtn.addEventListener('click', () => {
+          appState.ootd.ownedOnly = !appState.ootd.ownedOnly;
+          saveState();
+          renderOotdView();
+        });
+      }
+
+      const ootdListEl = document.getElementById('ootd-list-container');
+      if (ootdListEl) {
+        ootdListEl.addEventListener('click', (e) => {
+          const card = e.target.closest('.ootd-rec-card');
+          if (!card) return;
+          const combo = COMBO_BY_UID[card.dataset.ootdUid];
+          if (combo) {
+            const ctx = getCurrentOotdContext();
+            openFittingModal(combo, ctx.situation, lastOotdRecByUid[combo.uid] || null);
+          }
+        });
+      }
+
+      // ----- TAB 2: 캐릭터 이벤트 -----
+      const beardBtn = document.getElementById('btn-toggle-beard');
+      if (beardBtn) {
+        beardBtn.addEventListener('click', () => {
+          appState.character.beard = !appState.character.beard;
+          saveState();
+          renderCharacterView();
+        });
+      }
+
+      const sunBtn = document.getElementById('btn-toggle-sunglasses');
+      if (sunBtn) {
+        sunBtn.addEventListener('click', () => {
+          appState.character.sunglasses = !appState.character.sunglasses;
+          saveState();
+          renderCharacterView();
+        });
+      }
+
+      const sliderEl = document.getElementById('weight-slider');
+      if (sliderEl) {
+        sliderEl.addEventListener('input', (e) => {
+          appState.character.weight = clamp(Number(e.target.value) || 92, 84, 96);
+          saveState();
+          renderCharacterView();
+        });
+      }
+
+      document.querySelectorAll('.weight-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.character.weight = clamp(Number(btn.dataset.weight) || 92, 84, 96);
+          saveState();
+          renderCharacterView();
+        });
+      });
+
+      // ----- TAB 3: ITEM 이벤트 -----
+      document.querySelectorAll('.item-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchItemCategory(btn.dataset.cat));
+      });
+
+      const itemListEl = document.getElementById('item-list-container');
+      if (itemListEl) {
+        itemListEl.addEventListener('click', (e) => {
+          const equipBtn = e.target.closest('.item-equip-btn');
+          if (equipBtn) {
+            e.stopPropagation();
+            equipItemAndPreview(equipBtn.dataset.equipId);
+            return;
+          }
+          const toggleBtn = e.target.closest('.item-card-toggle');
+          if (toggleBtn) {
+            toggleItemDetail(toggleBtn.dataset.itemToggle);
+          }
+        });
+      }
+
+      // ----- TAB 4: 조합 이벤트 -----
+      document.querySelectorAll('.combo-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.comboCat;
+          appState.combo.activeDrawer = appState.combo.activeDrawer === cat ? null : cat;
+          renderComboView();
+        });
+      });
+
+      const closeDrawerBtn = document.getElementById('btn-combo-drawer-close');
+      if (closeDrawerBtn) {
+        closeDrawerBtn.addEventListener('click', () => {
+          appState.combo.activeDrawer = null;
+          renderComboView();
+        });
+      }
+
+      const filterOptEl = document.getElementById('combo-filter-options');
+      if (filterOptEl) {
+        filterOptEl.addEventListener('click', (e) => {
+          const opt = e.target.closest('.combo-filter-opt');
+          if (!opt) return;
+          toggleComboFilterItem(opt.dataset.filterCat, opt.dataset.filterId);
+        });
+      }
+
+      const resetComboBtn = document.getElementById('btn-combo-reset');
+      if (resetComboBtn) {
+        resetComboBtn.addEventListener('click', () => {
+          appState.combo.selectedTops = [];
+          appState.combo.selectedBottoms = [];
+          appState.combo.selectedShoes = [];
+          renderComboView();
+          showToast('조합 필터를 초기화했습니다');
+        });
+      }
+
+      const sortComboBtn = document.getElementById('btn-combo-sort');
+      if (sortComboBtn) {
+        sortComboBtn.addEventListener('click', () => {
+          appState.combo.sortBy = appState.combo.sortBy === 'rating' ? 'default' : 'rating';
+          renderComboView();
+        });
+      }
+
+      const loadMoreBtn = document.getElementById('btn-combo-load-more');
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', () => appendComboBatch());
+      }
+
+      const comboGridEl = document.getElementById('combo-grid');
+      if (comboGridEl) {
+        comboGridEl.addEventListener('click', (e) => {
+          const card = e.target.closest('.combo-card');
+          if (!card) return;
+          const combo = COMBO_BY_UID[card.dataset.comboUid];
+          if (combo) openFittingModal(combo, null);
+        });
+      }
+
+      // ----- 피팅룸 모달 닫기 -----
+      const closeModalBtn = document.getElementById('btn-fitting-close');
+      const modalBackdrop = document.getElementById('fitting-backdrop');
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeFittingModal);
+      if (modalBackdrop) modalBackdrop.addEventListener('click', closeFittingModal);
+    }
+
+    function initApp() {
+      try {
+        bindEvents();
+        switchTab(appState.activeTab || 'ootd');
+        fetchSeoulWeather(false);
+      } catch (err) {
+        console.error('앱 초기화 오류:', err);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
