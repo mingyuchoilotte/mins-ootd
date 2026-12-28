@@ -232,7 +232,7 @@
           <!-- 4) 상황 요약 + 기준(별/점수) + 동률 랜덤 섞기 + 보유/전체 토글 -->
           <div class="flex items-center justify-between gap-1.5 px-0.5">
             <div id="ootd-summary-text" class="min-w-0 flex-1 truncate text-[10px] font-bold text-ink/75">
-              오늘 날씨·상황 기준 TOP 10
+              오늘 날씨·상황 기준 16강 월드컵
             </div>
             <div class="flex shrink-0 items-center gap-1">
               <button
@@ -262,9 +262,9 @@
           </div>
         </div>
 
-        <!-- 하단 독립 스크롤: 한 줄 1개씩 추천 OOTD 카드 리스트 -->
-        <div id="ootd-list-container" class="soft-scroll flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5">
-          <!-- JS로 1열 OOTD 추천 카드 렌더링 -->
+        <!-- 하단 독립 스크롤: 16강 이상형 월드컵 영역 -->
+        <div id="ootd-list-container" class="soft-scroll flex-1 overflow-y-auto px-3 py-2.5">
+          <!-- JS로 16강 대결 / 최종 우승 카드 렌더링 -->
         </div>
       </section>
 
@@ -2287,6 +2287,70 @@
 
     let lastOotdRecByUid = {};
 
+    // 16강 토너먼트 상태 관리
+    let ootdTournament = {
+      key: '',
+      bracket: [],     // 현재 라운드에 남아 있는 후보 배열 (16 -> 8 -> 4 -> 2)
+      nextRound: [],   // 현재 라운드에서 선택된 승자 배열
+      matchIdx: 0,     // 현재 진행 중인 매치 인덱스
+      roundSize: 16,   // 16 | 8 | 4 | 2
+      winner: null,    // 최종 우승 추천 객체
+    };
+
+    function getTournamentKey(ctx) {
+      return [
+        ctx.dateStr,
+        ctx.situation,
+        appState.ootd.weatherOverride,
+        appState.ootd.ownedOnly ? 'owned' : 'all',
+        appState.ootd.sortBy,
+      ].join('|');
+    }
+
+    function startOotdTournament(recs, key) {
+      const shuffledBracket = shuffleArray(recs.slice(0, 16));
+      ootdTournament = {
+        key,
+        bracket: shuffledBracket,
+        nextRound: [],
+        matchIdx: 0,
+        roundSize: shuffledBracket.length,
+        winner: null,
+      };
+    }
+
+    function pickTournamentWinner(side) {
+      if (ootdTournament.winner) return;
+      const i = ootdTournament.matchIdx * 2;
+      const left = ootdTournament.bracket[i];
+      const right = ootdTournament.bracket[i + 1];
+      const chosen = side === 'left' ? left : right;
+      if (!chosen) return;
+
+      ootdTournament.nextRound.push(chosen);
+      ootdTournament.matchIdx += 1;
+
+      // 현재 라운드 종료 처리
+      if (ootdTournament.matchIdx * 2 >= ootdTournament.bracket.length) {
+        if (ootdTournament.nextRound.length === 1) {
+          ootdTournament.winner = ootdTournament.nextRound[0];
+        } else {
+          ootdTournament.bracket = ootdTournament.nextRound;
+          ootdTournament.nextRound = [];
+          ootdTournament.matchIdx = 0;
+          ootdTournament.roundSize = ootdTournament.bracket.length;
+        }
+      }
+      renderOotdTournamentOnly();
+    }
+
+    function getRoundLabel(size) {
+      if (size <= 2) return '결승전';
+      if (size <= 4) return '4강전';
+      if (size <= 8) return '8강전';
+      return '16강전';
+    }
+
     /** 상황별 원점수에 오늘의 계절·기온·우천 조건을 더해 OOTD 원점수 산출 */
     function evaluateOotdComboRaw(combo, ctx) {
       const sitDetail = combo.eval.situations[ctx.situation];
@@ -2391,93 +2455,274 @@
       };
     }
 
-    /** 전체 162조합 기준으로 오늘의 OOTD 10/25/35/20/10 별점 및 100점 만점 비례 환산 점수 보정 후 TOP 10 추출
+    /** 전체 162조합 기준으로 오늘의 OOTD 10/25/35/20/10 별점 및 100점 만점 비례 환산 점수 보정 후 TOP 16 추출
      *  - 정렬 기준: 'stars'(별 기준) 또는 'score'(점수 기준)
      *  - 동점 구간(예: 별 5개 내, 또는 같은 점수 내)은 점수로 줄세우지 않고 완전 랜덤
      */
     function getOotdRecommendations(ctx) {
-      // 1) 3개 영역(비즈니스·캐주얼·액티비티) 전체 486개에 대해 오늘 날씨 원점수 산출 후 통합 분위수(10/25/35/20/10) 적용
+      // 1) 전체 162조합 x 3상황(486개)의 오늘 날씨 반영 원점수 계산
+      const allSitRaw = [];
       const sitKeys = ['business', 'casual', 'activity'];
-      const allThreeRawScores = [];
-      let currentSitRaw = [];
-
-      sitKeys.forEach((sitKey) => {
-        const sitCtx = sitKey === ctx.situation ? ctx : { ...ctx, situation: sitKey };
-        const list = ALL_COMBOS.map((combo) => evaluateOotdComboRaw(combo, sitCtx));
-        list.forEach((e) => allThreeRawScores.push(e.ootdRawScore));
-        if (sitKey === ctx.situation) currentSitRaw = list;
+      ALL_COMBOS.forEach((combo) => {
+        sitKeys.forEach((sit) => {
+          const r = evaluateOotdComboRaw(combo, { ...ctx, situation: sit });
+          allSitRaw.push({ ...r, situation: sit });
+        });
       });
 
-      const ootdTh = computeQuantileThresholds(allThreeRawScores);
-
-      // 당일 3영역 통합 486개의 최저~최고 원점수를 비례 환산(최고 조합 = 100점, 상위 뭉침 해소)
-      const minRaw = Math.min(...allThreeRawScores);
-      const maxRaw = Math.max(...allThreeRawScores);
+      const rawScores = allSitRaw.map((x) => x.ootdRawScore);
+      const minRaw = Math.min(...rawScores);
+      const maxRaw = Math.max(...rawScores);
       const span = Math.max(1, maxRaw - minRaw);
-      const floorScore = clamp(Math.round(minRaw), 15, 35);
+      const unifiedTh = computeQuantileThresholds(rawScores);
 
+      // 2) 현재 선택된 상황의 162조합만 추출해 3영역 통합 별점 & 100점 만점 비례 환산 적용
       lastOotdRecByUid = {};
-      const allCalibrated = currentSitRaw.map((entry) => {
-        const isChunky = entry.combo.shoe.materialKey === 'max_cushion';
-        let stars = rawScoreToQuantileStars(entry.ootdRawScore, ootdTh);
-        // 비즈니스 출근 시 051 맥스쿠셔닝은 최대 4★ 상한 유지
-        if (ctx.situation === 'business' && isChunky) {
-          stars = Math.min(stars, 4);
-        }
-        const normalized = floorScore + ((entry.ootdRawScore - minRaw) / span) * (100 - floorScore);
-        const ootdScore = clamp(Math.round(normalized), floorScore, 100);
-        const word = getWordForRating(ctx.situation, stars, isChunky);
-        const rec = {
-          combo: entry.combo,
-          ootdRawScore: entry.ootdRawScore,
-          ootdScore,
-          stars,
-          word,
-          reason: entry.reason,
-        };
-        lastOotdRecByUid[entry.combo.uid] = rec;
-        return rec;
-      });
+      let candidates = allSitRaw
+        .filter((x) => x.situation === ctx.situation)
+        .map((x) => {
+          const isChunky = x.combo.shoe.materialKey === 'max_cushion';
+          let stars = rawScoreToQuantileStars(x.ootdRawScore, unifiedTh);
+          if (ctx.situation === 'business' && isChunky) {
+            stars = Math.min(stars, 4);
+          }
+          const ootdScore = clamp(Math.round(35 + ((x.ootdRawScore - minRaw) / span) * 65), 1, 100);
+          const word = getWordForRating(ctx.situation, stars, isChunky);
+          const rec = {
+            combo: x.combo,
+            ootdRawScore: x.ootdRawScore,
+            ootdScore,
+            stars,
+            word,
+            reason: x.reason,
+          };
+          lastOotdRecByUid[x.combo.uid] = rec;
+          return rec;
+        });
 
-      // 2) 보유/전체 모드 필터 적용 (별점은 전체 162조합 기준 그대로 유지)
-      const pool = appState.ootd.ownedOnly
-        ? allCalibrated.filter((r) => r.combo.isOwned)
-        : allCalibrated;
+      if (appState.ootd.ownedOnly) {
+        candidates = candidates.filter((rec) => rec.combo.isOwned);
+      }
 
-      // 3) 동점 구간 완전 랜덤: 먼저 셔플한 뒤, 선택 기준(별 또는 정수 점수) 하나로만 안정 정렬
-      const shuffled = shuffleArray(pool);
+      // 3) 동점 구간 완전 랜덤: 먼저 셔플한 뒤 선택한 기준(별 / 점수)만으로 안정 정렬
+      const shuffled = shuffleArray(candidates);
       if (appState.ootd.sortBy === 'score') {
         shuffled.sort((a, b) => b.ootdScore - a.ootdScore);
       } else {
         shuffled.sort((a, b) => b.stars - a.stars);
       }
 
-      // 4) 상위 10개 선정 시 동일 상의 과다 반복 방지
+      // 4) 상위 16개 선정 시 동일 상의 과다 반복 방지
       const picked = [];
       const topCount = {};
       for (const entry of shuffled) {
         const tid = entry.combo.top.id;
-        if ((topCount[tid] || 0) >= 2 && shuffled.length > 14) continue;
+        if ((topCount[tid] || 0) >= 3 && shuffled.length > 22) continue;
         picked.push(entry);
         topCount[tid] = (topCount[tid] || 0) + 1;
-        if (picked.length >= 10) break;
+        if (picked.length >= 16) break;
       }
 
-      if (picked.length < 10) {
+      if (picked.length < 16) {
         const usedIds = new Set(picked.map((p) => p.combo.uid));
         for (const entry of shuffled) {
           if (!usedIds.has(entry.combo.uid)) {
             picked.push(entry);
             usedIds.add(entry.combo.uid);
-            if (picked.length >= 10) break;
+            if (picked.length >= 16) break;
           }
         }
       }
+
       return picked;
     }
 
+    /** 16강 토너먼트 카드 단일 HTML 생성 (원페이지 무스크롤 최적화) */
+    function buildTournamentCardHTML(rec, side) {
+      const { combo, stars, ootdScore, word, reason } = rec;
+      const ev = combo.eval;
+      const isScoreMode = appState.ootd.sortBy === 'score';
+      const plannedTag = !combo.isOwned
+        ? '<span class="rounded border border-amber-700/40 bg-amber-50 px-1 py-0.2 text-[8px] font-extrabold text-amber-800">예정</span>'
+        : '';
+
+      return `
+        <div class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-[3px_3px_0_#242938]">
+          <button
+            type="button"
+            data-pick-side="${side}"
+            class="ootd-pick-btn flex min-h-0 flex-1 flex-col p-1.5 text-left transition active:translate-y-0.5 active:bg-gold/15"
+          >
+            <!-- 상단 별점 + 점수 + 예정 뱃지 -->
+            <div class="flex shrink-0 items-center justify-between gap-1">
+              <span class="text-[9.5px] font-black tracking-tighter ${isScoreMode ? 'text-amber-500/80' : 'text-amber-500'}">${renderStarsText(stars)}</span>
+              ${plannedTag}
+            </div>
+            <div class="mt-0.5 flex shrink-0 flex-wrap items-center gap-1">
+              <span class="rounded-md border px-1 py-0.2 text-[8.5px] font-black ${
+                isScoreMode ? 'border-ink bg-sky-100 text-ink' : 'border-ink/30 bg-parchment text-ink/85'
+              }">${ootdScore}점</span>
+              <span class="rounded-md border border-ink bg-gold/90 px-1 py-0.2 text-[8px] font-black text-ink">${word}</span>
+            </div>
+
+            <!-- 2D 도트 캐릭터 (남은 높이에 맞춰 자동 축소/확장) -->
+            <div class="my-1 flex min-h-0 w-full flex-1 flex-col items-center justify-end overflow-hidden rounded-xl border-2 border-ink/20 bg-parchment/55 p-1">
+              <svg viewBox="0 0 36 56" class="pixel-art h-full max-h-[140px] w-auto aspect-[36/56]">
+                ${buildMingyuPixelSVG(appState.character, combo)}
+              </svg>
+            </div>
+
+            <!-- 컬러·재질·베이스 + 선택 이유 -->
+            <div class="flex shrink-0 flex-wrap items-center gap-1 text-[8px] font-extrabold">
+              <span class="rounded bg-parchment px-1 py-0.5 text-accent">색 ${ev.colorScore}</span>
+              <span class="rounded bg-parchment px-1 py-0.5 text-emerald-700">재 ${ev.matScore}</span>
+              <span class="rounded bg-parchment px-1 py-0.5 text-ink/80">베 ${ev.baseScore}</span>
+            </div>
+            <p class="mt-0.5 shrink-0 truncate text-[9px] font-bold leading-tight text-ink/80">${reason}</p>
+
+            <!-- 상의/하의/신발 -->
+            <div class="mt-1 w-full shrink-0 space-y-0.5 border-t border-ink/15 pt-1 text-[9px] font-bold leading-tight text-ink">
+              <div class="truncate"><span class="text-ink/50">상</span> ${combo.top.shortName}</div>
+              <div class="truncate"><span class="text-ink/50">하</span> ${combo.bottom.shortName}</div>
+              <div class="truncate"><span class="text-ink/50">신</span> ${combo.shoe.shortName}</div>
+            </div>
+
+            <div class="mt-1.5 w-full shrink-0 rounded-xl border-2 border-ink bg-gold py-1 text-center text-[10px] font-black text-ink shadow-[1.5px_1.5px_0_#242938]">
+              이 코디 선택
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-ootd-uid="${combo.uid}"
+            class="ootd-detail-btn shrink-0 border-t-2 border-ink/20 bg-parchment/70 py-1 text-center text-[9px] font-extrabold text-ink/80 active:bg-parchment"
+          >
+            🔍 디테일 보기
+          </button>
+        </div>
+      `;
+    }
+
+    /** 16강 토너먼트 영역만 빠르게 다시 그리기 (원페이지 무스크롤) */
+    function renderOotdTournamentOnly() {
+      const listEl = document.getElementById('ootd-list-container');
+      if (!listEl) return;
+
+      const t = ootdTournament;
+      if (!t.bracket.length) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border-2 border-dashed border-ink/30 bg-parchment/50 p-6 text-center text-[12px] font-bold text-ink/60">
+            조건에 맞는 추천 조합이 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      // 최종 우승 화면 (원페이지 무스크롤)
+      if (t.winner) {
+        const { combo, stars, ootdScore, word, reason } = t.winner;
+        const ev = combo.eval;
+        listEl.innerHTML = `
+          <div class="flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-ink bg-cream p-2.5 text-center shadow-[3px_3px_0_#242938]">
+            <div class="shrink-0">
+              <div class="inline-flex items-center gap-1 rounded-xl border-2 border-ink bg-gold px-2.5 py-0.5 font-pixel text-[12px] text-ink shadow-[1.5px_1.5px_0_#242938]">
+                🏆 오늘의 최종 OOTD
+              </div>
+              <div class="mt-1 flex items-center justify-center gap-1.5">
+                <span class="text-[12px] font-black tracking-tighter text-amber-500">${renderStarsText(stars)}</span>
+                <span class="rounded-md border border-ink bg-sky-100 px-1.5 py-0.2 text-[9.5px] font-black text-ink">${ootdScore}점</span>
+                <span class="rounded-md border border-ink bg-gold/90 px-1.5 py-0.2 text-[9.5px] font-black text-ink">${word}</span>
+              </div>
+              <p class="mt-0.5 truncate text-[10px] font-bold text-ink/80">${reason}</p>
+            </div>
+
+            <div class="my-1.5 flex min-h-0 flex-1 flex-col items-center justify-end overflow-hidden rounded-2xl border-2 border-ink/25 bg-parchment/55 p-2">
+              <svg viewBox="0 0 36 56" class="pixel-art animate-idle h-full max-h-[168px] w-auto aspect-[36/56]">
+                ${buildMingyuPixelSVG(appState.character, combo)}
+              </svg>
+              <div class="mt-0.5 h-2 w-[72px] shrink-0 rounded-full bg-ink/20"></div>
+            </div>
+
+            <div class="shrink-0 space-y-1.5">
+              <div class="flex items-center justify-center gap-1.5 text-[9.5px] font-extrabold">
+                <span class="rounded bg-parchment px-2 py-0.5 text-accent">🎨 색 ${ev.colorScore}</span>
+                <span class="rounded bg-parchment px-2 py-0.5 text-emerald-700">🧵 재 ${ev.matScore}</span>
+                <span class="rounded bg-parchment px-2 py-0.5 text-ink/85">⚖️ 베 ${ev.baseScore}</span>
+              </div>
+
+              <div class="space-y-0.5 rounded-xl border border-ink/20 bg-parchment/45 px-2 py-1.5 text-left text-[9.5px] font-bold text-ink">
+                <div class="truncate"><span class="text-ink/50">상의</span> ${combo.top.shortName} <span class="text-[8.5px] text-ink/50">(${combo.top.color})</span></div>
+                <div class="truncate"><span class="text-ink/50">하의</span> ${combo.bottom.shortName} <span class="text-[8.5px] text-ink/50">(${combo.bottom.color})</span></div>
+                <div class="truncate"><span class="text-ink/50">신발</span> ${combo.shoe.shortName} <span class="text-[8.5px] text-ink/50">(${combo.shoe.color})</span></div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  data-ootd-uid="${combo.uid}"
+                  class="ootd-detail-btn rounded-xl border-2 border-ink bg-parchment py-1.5 text-[10.5px] font-black text-ink shadow-[2px_2px_0_#242938] active:translate-y-0.5"
+                >
+                  🔍 디테일 보기
+                </button>
+                <button
+                  type="button"
+                  id="btn-ootd-restart"
+                  class="rounded-xl border-2 border-ink bg-gold py-1.5 text-[10.5px] font-black text-ink shadow-[2px_2px_0_#242938] active:translate-y-0.5"
+                >
+                  🔄 16강 다시하기
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 1:1 대결 화면 (원페이지 무스크롤)
+      const roundLabel = getRoundLabel(t.roundSize);
+      const totalMatches = Math.floor(t.roundSize / 2);
+      const currentMatch = t.matchIdx + 1;
+      const left = t.bracket[t.matchIdx * 2];
+      const right = t.bracket[t.matchIdx * 2 + 1];
+
+      // 전체 15경기 진행률 (16강 8 + 8강 4 + 4강 2 + 결승 1)
+      const doneBeforeRound =
+        t.roundSize === 16 ? 0 : t.roundSize === 8 ? 8 : t.roundSize === 4 ? 12 : 14;
+      const progressPct = Math.round(((doneBeforeRound + t.matchIdx) / 15) * 100);
+
+      listEl.innerHTML = `
+        <div class="flex h-full min-h-0 flex-col gap-1.5 overflow-hidden">
+          <!-- 라운드 진행 헤더 -->
+          <div class="shrink-0 rounded-xl border-2 border-ink bg-parchment/90 px-2.5 py-1 shadow-[2px_2px_0_#242938]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="rounded-md border border-ink bg-gold px-1.5 py-0.5 text-[9.5px] font-black text-ink">${roundLabel}</span>
+                <span class="text-[10px] font-black text-ink">${currentMatch} / ${totalMatches} 매치</span>
+              </div>
+              <button
+                type="button"
+                id="btn-ootd-restart"
+                class="rounded-md border border-ink/50 bg-cream px-1.5 py-0.5 text-[9px] font-extrabold text-ink active:translate-y-0.5"
+              >
+                다시하기
+              </button>
+            </div>
+            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full border border-ink/30 bg-cream">
+              <div class="h-full bg-gold transition-all duration-200" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+
+          <!-- 1:1 대결 카드 2열 (남은 높이 100% 채움) -->
+          <div class="grid min-h-0 flex-1 grid-cols-2 gap-2">
+            ${buildTournamentCardHTML(left, 'left')}
+            ${right ? buildTournamentCardHTML(right, 'right') : ''}
+          </div>
+        </div>
+      `;
+    }
+
     /** 1번 탭 전체 UI 렌더링 */
-    function renderOotdView() {
+    function renderOotdView(forceResetTournament = false) {
       const ctx = getCurrentOotdContext();
 
       // 1) 날짜 & 휴일/평일 뱃지
@@ -2574,88 +2819,16 @@
       const sitKo = ctx.situation === 'business' ? '비즈니스' : ctx.situation === 'casual' ? '캐주얼' : '액티비티';
       const sortKo = appState.ootd.sortBy === 'score' ? '점수기준' : '별기준';
       if (summaryEl) {
-        summaryEl.textContent = `${seasonKo}·${sitKo} TOP10 (${sortKo}·동점랜덤)`;
+        summaryEl.textContent = `${seasonKo}·${sitKo} 16강 (${sortKo}·동점랜덤)`;
       }
 
-      // 5) 추천 TOP 10 카드 렌더링 (한 줄 1개)
-      const listEl = document.getElementById('ootd-list-container');
-      if (!listEl) return;
-      const recs = getOotdRecommendations(ctx);
-
-      if (recs.length === 0) {
-        listEl.innerHTML = `
-          <div class="rounded-2xl border-2 border-dashed border-ink/30 bg-parchment/50 p-6 text-center text-[12px] font-bold text-ink/60">
-            조건에 맞는 추천 조합이 없습니다.
-          </div>
-        `;
-        return;
+      // 5) TOP 16 추출 및 16강 토너먼트 시작/유지
+      const key = getTournamentKey(ctx);
+      if (forceResetTournament || ootdTournament.key !== key || ootdTournament.bracket.length === 0) {
+        const recs = getOotdRecommendations(ctx);
+        startOotdTournament(recs, key);
       }
-
-      const isScoreMode = appState.ootd.sortBy === 'score';
-
-      listEl.innerHTML = recs
-        .map((rec, i) => {
-          const { combo, stars, ootdScore, word, reason } = rec;
-          const ev = combo.eval;
-          const rankBadge =
-            i === 0
-              ? 'bg-gold text-ink'
-              : i === 1
-                ? 'bg-amber-100 text-ink'
-                : i === 2
-                  ? 'bg-parchment text-ink'
-                  : 'bg-cream text-ink/75';
-          const plannedTag = !combo.isOwned
-            ? '<span class="rounded border border-amber-700/40 bg-amber-50 px-1 py-0.5 text-[8.5px] font-extrabold text-amber-800">예정포함</span>'
-            : '';
-
-          return `
-            <button
-              type="button"
-              data-ootd-uid="${combo.uid}"
-              class="ootd-rec-card flex w-full items-stretch gap-2.5 rounded-2xl border-2 border-ink bg-cream p-2.5 text-left shadow-[3px_3px_0_#242938] transition active:translate-y-0.5"
-            >
-              <!-- 왼쪽: 2D 도트 전신 캐릭터 -->
-              <div class="relative flex w-[78px] shrink-0 flex-col items-center justify-end rounded-xl border-2 border-ink/20 bg-parchment/55 pb-1.5 pt-2">
-                <span class="absolute left-1 top-1 rounded-md border border-ink px-1 py-0.2 text-[9px] font-black ${rankBadge}">#${i + 1}</span>
-                <svg viewBox="0 0 36 56" class="pixel-art h-[106px] w-auto aspect-[36/56]">
-                  ${buildMingyuPixelSVG(appState.character, combo)}
-                </svg>
-              </div>
-
-              <!-- 오른쪽: 별점 + 점수 · 컨셉 워드 · 날씨/배색 이유 · 3부위 아이템 -->
-              <div class="flex min-w-0 flex-1 flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between gap-1">
-                    <div class="flex flex-wrap items-center gap-1">
-                      <span class="text-[11.5px] font-black tracking-tighter ${isScoreMode ? 'text-amber-500/80' : 'text-amber-500'}">${renderStarsText(stars)}</span>
-                      <span class="rounded-md border px-1.5 py-0.2 text-[9.5px] font-black ${
-                        isScoreMode
-                          ? 'border-ink bg-sky-100 text-ink'
-                          : 'border-ink/30 bg-parchment text-ink/85'
-                      }">${ootdScore}점</span>
-                      <span class="rounded-md border border-ink bg-gold/90 px-1.5 py-0.2 text-[9.5px] font-black text-ink">${word}</span>
-                    </div>
-                    ${plannedTag}
-                  </div>
-                  <p class="mt-1 line-clamp-1 text-[10.5px] font-bold text-ink/85">${reason}</p>
-                  <div class="mt-1 flex flex-wrap items-center gap-1 text-[9.5px] font-extrabold">
-                    <span class="rounded bg-parchment px-1.5 py-0.5 text-accent">🎨 색 ${ev.colorScore}</span>
-                    <span class="rounded bg-parchment px-1.5 py-0.5 text-emerald-700">🧵 재 ${ev.matScore}</span>
-                    <span class="rounded bg-parchment px-1.5 py-0.5 text-ink/80">⚖️ 베 ${ev.baseScore}</span>
-                  </div>
-                </div>
-
-                <div class="mt-1.5 space-y-0.5 border-t border-ink/15 pt-1.5 text-[10px] font-bold text-ink">
-                  <div class="truncate"><span class="text-ink/50">상의</span> ${combo.top.shortName} <span class="text-[9px] text-ink/50">(${combo.top.color})</span></div>
-                  <div class="truncate"><span class="text-ink/50">하의</span> ${combo.bottom.shortName} <span class="text-[9px] text-ink/50">(${combo.bottom.color})</span></div>
-                  <div class="truncate"><span class="text-ink/50">신발</span> ${combo.shoe.shortName} <span class="text-[9px] text-ink/50">(${combo.shoe.color})</span></div>
-                </div>
-              </div>
-            </button>
-          `;
-        })
-        .join('');
+      renderOotdTournamentOnly();
     }
 
     /* =========================================================================
@@ -3305,8 +3478,8 @@
       const shuffleBtn = document.getElementById('btn-ootd-shuffle');
       if (shuffleBtn) {
         shuffleBtn.addEventListener('click', () => {
-          renderOotdView();
-          showToast('동점 조합을 새로 랜덤 섞었습니다');
+          renderOotdView(true);
+          showToast('TOP 16 대진표를 새로 랜덤 섞었습니다');
         });
       }
 
@@ -3315,19 +3488,31 @@
         ownedOnlyBtn.addEventListener('click', () => {
           appState.ootd.ownedOnly = !appState.ootd.ownedOnly;
           saveState();
-          renderOotdView();
+          renderOotdView(true);
         });
       }
 
       const ootdListEl = document.getElementById('ootd-list-container');
       if (ootdListEl) {
         ootdListEl.addEventListener('click', (e) => {
-          const card = e.target.closest('.ootd-rec-card');
-          if (!card) return;
-          const combo = COMBO_BY_UID[card.dataset.ootdUid];
-          if (combo) {
-            const ctx = getCurrentOotdContext();
-            openFittingModal(combo, ctx.situation, lastOotdRecByUid[combo.uid] || null);
+          const restartBtn = e.target.closest('#btn-ootd-restart');
+          if (restartBtn) {
+            renderOotdView(true);
+            showToast('16강 월드컵을 새로 시작했습니다');
+            return;
+          }
+          const detailBtn = e.target.closest('.ootd-detail-btn');
+          if (detailBtn) {
+            const combo = COMBO_BY_UID[detailBtn.dataset.ootdUid];
+            if (combo) {
+              const ctx = getCurrentOotdContext();
+              openFittingModal(combo, ctx.situation, lastOotdRecByUid[combo.uid] || null);
+            }
+            return;
+          }
+          const pickBtn = e.target.closest('.ootd-pick-btn');
+          if (pickBtn) {
+            pickTournamentWinner(pickBtn.dataset.pickSide);
           }
         });
       }
