@@ -2553,174 +2553,170 @@
         : '';
 
       return `
-        <div class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-[3px_3px_0_#242938]">
-          <button
-            type="button"
-            data-pick-side="${side}"
-            class="ootd-pick-btn flex min-h-0 flex-1 flex-col p-1.5 text-left transition active:translate-y-0.5 active:bg-gold/15"
-          >
-            <!-- 상단 별점 + 점수 + 예정 뱃지 -->
-            <div class="flex shrink-0 items-center justify-between gap-1">
-              <span class="text-[9.5px] font-black tracking-tighter ${isScoreMode ? 'text-amber-500/80' : 'text-amber-500'}">${renderStarsText(stars)}</span>
-              ${plannedTag}
-            </div>
-            <div class="mt-0.5 flex shrink-0 flex-wrap items-center gap-1">
-              <span class="rounded-md border px-1 py-0.2 text-[8.5px] font-black ${
-                isScoreMode ? 'border-ink bg-sky-100 text-ink' : 'border-ink/30 bg-parchment text-ink/85'
-              }">${ootdScore}점</span>
-              <span class="rounded-md border border-ink bg-gold/90 px-1 py-0.2 text-[8px] font-black text-ink">${word}</span>
-            </div>
+        <div
+          role="button"
+          tabindex="0"
+          data-pick-side="${side}"
+          class="ootd-pick-btn flex h-full min-h-0 min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream p-1.5 text-left shadow-[3px_3px_0_#242938] transition active:translate-y-0.5 active:bg-gold/15"
+        >
+          <!-- 상단 별점 + 점수 + 예정 뱃지 -->
+          <div class="flex shrink-0 items-center justify-between gap-1">
+            <span class="text-[9.5px] font-black tracking-tighter ${isScoreMode ? 'text-amber-500/80' : 'text-amber-500'}">${renderStarsText(stars)}</span>
+            ${plannedTag}
+          </div>
+          <div class="mt-0.5 flex shrink-0 flex-wrap items-center gap-1">
+            <span class="rounded-md border px-1 py-0.2 text-[8.5px] font-black ${
+              isScoreMode ? 'border-ink bg-sky-100 text-ink' : 'border-ink/30 bg-parchment text-ink/85'
+            }">${ootdScore}점</span>
+            <span class="rounded-md border border-ink bg-gold/90 px-1 py-0.2 text-[8px] font-black text-ink">${word}</span>
+          </div>
 
-            <!-- 2D 도트 캐릭터 (남은 높이에 100% 맞춰 자동 축소, 절대 잘리지 않음) -->
-            <div class="relative my-1 min-h-0 w-full flex-1 overflow-hidden rounded-xl border-2 border-ink/20 bg-parchment/55">
-              <svg viewBox="0 0 36 56" preserveAspectRatio="xMidYMax meet" class="pixel-art absolute inset-0 h-full w-full p-1">
-                ${buildMingyuPixelSVG(appState.character, combo)}
-              </svg>
-            </div>
+          <!-- 2D 도트 캐릭터 (우측 상단 작은 디테일 보기 버튼 포함) -->
+          <div class="relative my-1 min-h-0 w-full flex-1 overflow-hidden rounded-xl border-2 border-ink/20 bg-parchment/55">
+            <button
+              type="button"
+              data-ootd-uid="${combo.uid}"
+              aria-label="코디 디테일 보기"
+              title="디테일 보기"
+              class="ootd-detail-btn absolute right-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-lg border border-ink/60 bg-cream/95 text-[11px] shadow-[1px_1px_0_#242938] transition active:translate-y-0.5 active:bg-gold/40"
+            >
+              🔍
+            </button>
+            <svg viewBox="0 0 36 56" preserveAspectRatio="xMidYMax meet" class="pixel-art absolute inset-0 h-full w-full p-1">
+              ${buildMingyuPixelSVG(appState.character, combo)}
+            </svg>
+          </div>
 
-            <!-- 컬러·재질·베이스 + 선택 이유 -->
-            <div class="flex shrink-0 flex-wrap items-center gap-1 text-[8px] font-extrabold">
-              <span class="rounded bg-parchment px-1 py-0.5 text-accent">색 ${ev.colorScore}</span>
-              <span class="rounded bg-parchment px-1 py-0.5 text-emerald-700">재 ${ev.matScore}</span>
-              <span class="rounded bg-parchment px-1 py-0.5 text-ink/80">베 ${ev.baseScore}</span>
-            </div>
-            <p class="mt-0.5 shrink-0 truncate text-[9px] font-bold leading-tight text-ink/80">${reason}</p>
+          <!-- 컬러·재질·베이스 + 선택 이유 -->
+          <div class="flex shrink-0 flex-wrap items-center gap-1 text-[8px] font-extrabold">
+            <span class="rounded bg-parchment px-1 py-0.5 text-accent">색 ${ev.colorScore}</span>
+            <span class="rounded bg-parchment px-1 py-0.5 text-emerald-700">재 ${ev.matScore}</span>
+            <span class="rounded bg-parchment px-1 py-0.5 text-ink/80">베 ${ev.baseScore}</span>
+          </div>
+          <p class="mt-0.5 shrink-0 truncate text-[9px] font-bold leading-tight text-ink/80">${reason}</p>
 
-            <!-- 상의/하의/신발 -->
-            <div class="mt-1 w-full shrink-0 space-y-0.5 border-t border-ink/15 pt-1 text-[9px] font-bold leading-tight text-ink">
-              <div class="truncate"><span class="text-ink/50">상</span> ${combo.top.shortName}</div>
-              <div class="truncate"><span class="text-ink/50">하</span> ${combo.bottom.shortName}</div>
-              <div class="truncate"><span class="text-ink/50">신</span> ${combo.shoe.shortName}</div>
-            </div>
-
-            <div class="mt-1.5 w-full shrink-0 rounded-xl border-2 border-ink bg-gold py-1 text-center text-[10px] font-black text-ink shadow-[1.5px_1.5px_0_#242938]">
-              이 코디 선택
-            </div>
-          </button>
-
-          <button
-            type="button"
-            data-ootd-uid="${combo.uid}"
-            class="ootd-detail-btn shrink-0 border-t-2 border-ink/20 bg-parchment/70 py-1 text-center text-[9px] font-extrabold text-ink/80 active:bg-parchment"
-          >
-            🔍 디테일 보기
-          </button>
+          <!-- 상의/하의/신발 -->
+          <div class="mt-1 w-full shrink-0 space-y-0.5 border-t border-ink/15 pt-1 text-[9px] font-bold leading-tight text-ink">
+            <div class="truncate"><span class="text-ink/50">상</span> ${combo.top.shortName}</div>
+            <div class="truncate"><span class="text-ink/50">하</span> ${combo.bottom.shortName}</div>
+            <div class="truncate"><span class="text-ink/50">신</span> ${combo.shoe.shortName}</div>
+          </div>
         </div>
       `;
     }
 
-    /** 16강 토너먼트 영역만 빠르게 다시 그리기 (원페이지 무스크롤) */
+    /** 16강 대결 화면 또는 최종 우승 1착장 화면만 빠르게 렌더링 (무스크롤 원페이지) */
     function renderOotdTournamentOnly() {
-      const listEl = document.getElementById('ootd-list-container');
-      if (!listEl) return;
+      const container = document.getElementById('ootd-list-container');
+      if (!container) return;
 
-      const t = ootdTournament;
-      if (!t.bracket.length) {
-        listEl.innerHTML = `
-          <div class="rounded-2xl border-2 border-dashed border-ink/30 bg-parchment/50 p-6 text-center text-[12px] font-bold text-ink/60">
-            조건에 맞는 추천 조합이 없습니다.
-          </div>
-        `;
-        return;
-      }
-
-      // 최종 우승 화면 (원페이지 무스크롤)
-      if (t.winner) {
-        const { combo, stars, ootdScore, word, reason } = t.winner;
+      // 1) 최종 우승 화면
+      if (ootdTournament.winner) {
+        const rec = ootdTournament.winner;
+        const { combo, stars, ootdScore, word, reason } = rec;
         const ev = combo.eval;
-        listEl.innerHTML = `
-          <div class="flex h-full min-h-0 flex-col justify-between overflow-hidden rounded-2xl border-2 border-ink bg-cream p-2.5 text-center shadow-[3px_3px_0_#242938]">
-            <div class="shrink-0">
-              <div class="inline-flex items-center gap-1 rounded-xl border-2 border-ink bg-gold px-2.5 py-0.5 font-pixel text-[12px] text-ink shadow-[1.5px_1.5px_0_#242938]">
-                🏆 오늘의 최종 OOTD
-              </div>
-              <div class="mt-1 flex items-center justify-center gap-1.5">
-                <span class="text-[12px] font-black tracking-tighter text-amber-500">${renderStarsText(stars)}</span>
-                <span class="rounded-md border border-ink bg-sky-100 px-1.5 py-0.2 text-[9.5px] font-black text-ink">${ootdScore}점</span>
-                <span class="rounded-md border border-ink bg-gold/90 px-1.5 py-0.2 text-[9.5px] font-black text-ink">${word}</span>
-              </div>
-              <p class="mt-0.5 truncate text-[10px] font-bold text-ink/80">${reason}</p>
-            </div>
+        const plannedTag = !combo.isOwned
+          ? '<span class="rounded border border-amber-700/40 bg-amber-50 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-800">구매예정 포함</span>'
+          : '';
 
-            <div class="relative my-1.5 min-h-0 flex-1 overflow-hidden rounded-2xl border-2 border-ink/25 bg-parchment/55">
-              <svg viewBox="0 0 36 56" preserveAspectRatio="xMidYMax meet" class="pixel-art animate-idle absolute inset-0 h-full w-full p-2">
-                ${buildMingyuPixelSVG(appState.character, combo)}
-              </svg>
-            </div>
-
-            <div class="shrink-0 space-y-1.5">
-              <div class="flex items-center justify-center gap-1.5 text-[9.5px] font-extrabold">
-                <span class="rounded bg-parchment px-2 py-0.5 text-accent">🎨 색 ${ev.colorScore}</span>
-                <span class="rounded bg-parchment px-2 py-0.5 text-emerald-700">🧵 재 ${ev.matScore}</span>
-                <span class="rounded bg-parchment px-2 py-0.5 text-ink/85">⚖️ 베 ${ev.baseScore}</span>
-              </div>
-
-              <div class="space-y-0.5 rounded-xl border border-ink/20 bg-parchment/45 px-2 py-1.5 text-left text-[9.5px] font-bold text-ink">
-                <div class="truncate"><span class="text-ink/50">상의</span> ${combo.top.shortName} <span class="text-[8.5px] text-ink/50">(${combo.top.color})</span></div>
-                <div class="truncate"><span class="text-ink/50">하의</span> ${combo.bottom.shortName} <span class="text-[8.5px] text-ink/50">(${combo.bottom.color})</span></div>
-                <div class="truncate"><span class="text-ink/50">신발</span> ${combo.shoe.shortName} <span class="text-[8.5px] text-ink/50">(${combo.shoe.color})</span></div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  data-ootd-uid="${combo.uid}"
-                  class="ootd-detail-btn rounded-xl border-2 border-ink bg-parchment py-1.5 text-[10.5px] font-black text-ink shadow-[2px_2px_0_#242938] active:translate-y-0.5"
-                >
-                  🔍 디테일 보기
-                </button>
-                <button
-                  type="button"
-                  id="btn-ootd-restart"
-                  class="rounded-xl border-2 border-ink bg-gold py-1.5 text-[10.5px] font-black text-ink shadow-[2px_2px_0_#242938] active:translate-y-0.5"
-                >
-                  🔄 16강 다시하기
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      // 1:1 대결 화면 (원페이지 무스크롤)
-      const roundLabel = getRoundLabel(t.roundSize);
-      const totalMatches = Math.floor(t.roundSize / 2);
-      const currentMatch = t.matchIdx + 1;
-      const left = t.bracket[t.matchIdx * 2];
-      const right = t.bracket[t.matchIdx * 2 + 1];
-
-      // 전체 15경기 진행률 (16강 8 + 8강 4 + 4강 2 + 결승 1)
-      const doneBeforeRound =
-        t.roundSize === 16 ? 0 : t.roundSize === 8 ? 8 : t.roundSize === 4 ? 12 : 14;
-      const progressPct = Math.round(((doneBeforeRound + t.matchIdx) / 15) * 100);
-
-      listEl.innerHTML = `
-        <div class="flex h-full min-h-0 flex-col gap-1.5 overflow-hidden">
-          <!-- 라운드 진행 헤더 -->
-          <div class="shrink-0 rounded-xl border-2 border-ink bg-parchment/90 px-2.5 py-1 shadow-[2px_2px_0_#242938]">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <span class="rounded-md border border-ink bg-gold px-1.5 py-0.5 text-[9.5px] font-black text-ink">${roundLabel}</span>
-                <span class="text-[10px] font-black text-ink">${currentMatch} / ${totalMatches} 매치</span>
-              </div>
+        container.innerHTML = `
+          <div class="flex h-full min-h-0 flex-col justify-between gap-2 overflow-hidden">
+            <div class="flex shrink-0 items-center justify-between rounded-xl border-2 border-ink bg-gold/35 px-2.5 py-1">
+              <span class="font-pixel text-[12px] text-ink">👑 오늘의 최종 OOTD 우승!</span>
               <button
                 type="button"
                 id="btn-ootd-restart"
-                class="rounded-md border border-ink/50 bg-cream px-1.5 py-0.5 text-[9px] font-extrabold text-ink active:translate-y-0.5"
+                class="rounded-lg border-2 border-ink bg-cream px-2 py-0.5 text-[9.5px] font-black text-ink shadow-[1.5px_1.5px_0_#242938] active:translate-y-0.5"
               >
-                다시하기
+                16강 다시하기
               </button>
             </div>
-            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full border border-ink/30 bg-cream">
-              <div class="h-full bg-gold transition-all duration-200" style="width: ${progressPct}%"></div>
+
+            <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream p-2.5 shadow-[3px_3px_0_#242938]">
+              <div class="flex shrink-0 items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-black tracking-tighter text-amber-500">${renderStarsText(stars)}</span>
+                  <span class="rounded-md border border-ink bg-sky-100 px-1.5 py-0.5 text-[9.5px] font-black text-ink">${ootdScore}점</span>
+                  <span class="rounded-md border border-ink bg-gold px-1.5 py-0.5 text-[9.5px] font-black text-ink">${word}</span>
+                </div>
+                ${plannedTag}
+              </div>
+
+              <div class="relative my-1.5 min-h-0 w-full flex-1 overflow-hidden rounded-xl border-2 border-ink/20 bg-parchment/55">
+                <button
+                  type="button"
+                  data-ootd-uid="${combo.uid}"
+                  aria-label="코디 디테일 보기"
+                  title="디테일 보기"
+                  class="ootd-detail-btn absolute right-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-lg border border-ink/60 bg-cream/95 text-[12px] shadow-[1px_1px_0_#242938] active:translate-y-0.5"
+                >
+                  🔍
+                </button>
+                <svg viewBox="0 0 36 56" preserveAspectRatio="xMidYMax meet" class="pixel-art animate-idle absolute inset-0 h-full w-full p-1">
+                  ${buildMingyuPixelSVG(appState.character, combo)}
+                </svg>
+              </div>
+
+              <div class="flex shrink-0 items-center justify-between gap-1 text-[9px] font-extrabold">
+                <div class="flex items-center gap-1">
+                  <span class="rounded bg-parchment px-1.5 py-0.5 text-accent">색 ${ev.colorScore}</span>
+                  <span class="rounded bg-parchment px-1.5 py-0.5 text-emerald-700">재 ${ev.matScore}</span>
+                  <span class="rounded bg-parchment px-1.5 py-0.5 text-ink/80">베 ${ev.baseScore}</span>
+                </div>
+                <span class="truncate text-ink/75">${reason}</span>
+              </div>
+
+              <div class="mt-1.5 grid shrink-0 grid-cols-3 gap-1 border-t border-ink/15 pt-1.5 text-[9.5px] font-bold text-ink">
+                <div class="truncate rounded-lg bg-parchment/60 px-1.5 py-1 text-center"><span class="text-ink/50">상</span> ${combo.top.shortName}</div>
+                <div class="truncate rounded-lg bg-parchment/60 px-1.5 py-1 text-center"><span class="text-ink/50">하</span> ${combo.bottom.shortName}</div>
+                <div class="truncate rounded-lg bg-parchment/60 px-1.5 py-1 text-center"><span class="text-ink/50">신</span> ${combo.shoe.shortName}</div>
+              </div>
             </div>
           </div>
+        `;
+        return;
+      }
 
-          <!-- 1:1 대결 카드 2열 (남은 높이 100% 채움) -->
-          <div class="grid min-h-0 flex-1 grid-cols-2 gap-2">
+      // 2) 후보 부족 방어
+      const i = ootdTournament.matchIdx * 2;
+      const left = ootdTournament.bracket[i];
+      const right = ootdTournament.bracket[i + 1];
+      if (!left || !right) {
+        container.innerHTML = `
+          <div class="flex h-full items-center justify-center rounded-2xl border-2 border-dashed border-ink/30 bg-parchment/50 p-4 text-center text-[12px] font-bold text-ink/60">
+            추천 가능한 조합이 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      // 3) 1:1 대결 화면
+      const roundLabel = getRoundLabel(ootdTournament.roundSize);
+      const totalMatches = Math.floor(ootdTournament.roundSize / 2);
+      const currentMatch = ootdTournament.matchIdx + 1;
+      const pct = Math.round((currentMatch / Math.max(1, totalMatches)) * 100);
+
+      container.innerHTML = `
+        <div class="flex h-full min-h-0 flex-col gap-1.5 overflow-hidden">
+          <!-- 상단 라운드 진행 바 -->
+          <div class="flex shrink-0 items-center gap-2 rounded-xl border-2 border-ink bg-parchment/90 px-2.5 py-1">
+            <span class="shrink-0 font-pixel text-[11px] text-ink">⚔️ ${roundLabel} (${currentMatch}/${totalMatches})</span>
+            <div class="h-2 flex-1 overflow-hidden rounded-full border border-ink/40 bg-cream">
+              <div class="h-full bg-gold transition-all duration-200" style="width: ${pct}%"></div>
+            </div>
+            <button
+              type="button"
+              id="btn-ootd-restart"
+              class="shrink-0 rounded-md border border-ink bg-cream px-1.5 py-0.5 text-[9px] font-black text-ink active:translate-y-0.5"
+            >
+              다시하기
+            </button>
+          </div>
+
+          <!-- 좌 / 우 1:1 코디 카드 -->
+          <div class="grid min-h-0 flex-1 grid-cols-2 gap-2 overflow-hidden pb-0.5">
             ${buildTournamentCardHTML(left, 'left')}
-            ${right ? buildTournamentCardHTML(right, 'right') : ''}
+            ${buildTournamentCardHTML(right, 'right')}
           </div>
         </div>
       `;
@@ -3508,6 +3504,7 @@
           }
           const detailBtn = e.target.closest('.ootd-detail-btn');
           if (detailBtn) {
+            e.stopPropagation();
             const combo = COMBO_BY_UID[detailBtn.dataset.ootdUid];
             if (combo) {
               const ctx = getCurrentOotdContext();
