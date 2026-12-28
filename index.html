@@ -49,10 +49,10 @@
     /* 갤럭시 Z 폴드8 커버 화면(10:16) 비율 대응 프레임 */
     #app-shell {
       width: 100%;
-      /* 모바일 크롬 상단 주소창·하단 선택줄을 미리 감안해 전체 디폴트 높이를 축소 */
-      height: calc(100vh - 24px);
-      height: calc(100svh - 24px);
-      height: min(600px, calc(var(--app-h, 100svh) - 24px));
+      /* 모바일 크롬 실제 가시 높이(주소창·하단 바 제외)에 맞춰 자동 조절 */
+      height: 100vh;
+      height: 100dvh;
+      height: var(--app-h, 100dvh);
       max-width: 440px;
       margin: 0 auto;
       padding-top: env(safe-area-inset-top, 0px);
@@ -78,7 +78,7 @@
       }
       #app-shell {
         width: 416px;
-        height: min(590px, calc(100dvh - 24px));
+        height: min(650px, calc(100dvh - 24px));
         border-radius: 26px;
         border: 4px solid #242938;
         box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
@@ -2543,13 +2543,12 @@
       return picked;
     }
 
-    /** 16강 토너먼트 카드 단일 HTML 생성 (원페이지 무스크롤 최적화) */
+    /** 16강 토너먼트 카드 단일 HTML 생성 (캐릭터 공간 최대 확보) */
     function buildTournamentCardHTML(rec, side) {
-      const { combo, stars, ootdScore, word, reason } = rec;
-      const ev = combo.eval;
+      const { combo, stars, ootdScore, word } = rec;
       const isScoreMode = appState.ootd.sortBy === 'score';
       const plannedTag = !combo.isOwned
-        ? '<span class="rounded border border-amber-700/40 bg-amber-50 px-1 py-0.2 text-[8px] font-extrabold text-amber-800">예정</span>'
+        ? '<span class="absolute left-1 top-1 z-10 rounded border border-amber-700/40 bg-amber-50/95 px-1 py-0.2 text-[7.5px] font-extrabold text-amber-800">예정</span>'
         : '';
 
       return `
@@ -2559,44 +2558,36 @@
           data-pick-side="${side}"
           class="ootd-pick-btn flex h-full min-h-0 min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream p-1.5 text-left shadow-[3px_3px_0_#242938] transition active:translate-y-0.5 active:bg-gold/15"
         >
-          <!-- 상단 별점 + 점수 + 예정 뱃지 -->
+          <!-- 상단 별점 + 점수 + 워드 1줄 압축 -->
           <div class="flex shrink-0 items-center justify-between gap-1">
-            <span class="text-[9.5px] font-black tracking-tighter ${isScoreMode ? 'text-amber-500/80' : 'text-amber-500'}">${renderStarsText(stars)}</span>
-            ${plannedTag}
-          </div>
-          <div class="mt-0.5 flex shrink-0 flex-wrap items-center gap-1">
-            <span class="rounded-md border px-1 py-0.2 text-[8.5px] font-black ${
-              isScoreMode ? 'border-ink bg-sky-100 text-ink' : 'border-ink/30 bg-parchment text-ink/85'
-            }">${ootdScore}점</span>
-            <span class="rounded-md border border-ink bg-gold/90 px-1 py-0.2 text-[8px] font-black text-ink">${word}</span>
+            <span class="truncate text-[9px] font-black tracking-tighter ${isScoreMode ? 'text-amber-500/80' : 'text-amber-500'}">${renderStarsText(stars)}</span>
+            <div class="flex shrink-0 items-center gap-0.5">
+              <span class="rounded border px-1 py-0.2 text-[8px] font-black ${
+                isScoreMode ? 'border-ink bg-sky-100 text-ink' : 'border-ink/30 bg-parchment text-ink/85'
+              }">${ootdScore}</span>
+              <span class="rounded border border-ink bg-gold/90 px-1 py-0.2 text-[7.5px] font-black text-ink">${word}</span>
+            </div>
           </div>
 
-          <!-- 2D 도트 캐릭터 (우측 상단 작은 디테일 보기 버튼 포함) -->
+          <!-- 2D 도트 캐릭터 (최대 높이 확보 + 우측 상단 작은 디테일 보기 버튼) -->
           <div class="relative my-1 min-h-0 w-full flex-1 overflow-hidden rounded-xl border-2 border-ink/20 bg-parchment/55">
+            ${plannedTag}
             <button
               type="button"
               data-ootd-uid="${combo.uid}"
               aria-label="코디 디테일 보기"
               title="디테일 보기"
-              class="ootd-detail-btn absolute right-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-lg border border-ink/60 bg-cream/95 text-[11px] shadow-[1px_1px_0_#242938] transition active:translate-y-0.5 active:bg-gold/40"
+              class="ootd-detail-btn absolute right-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-lg border border-ink/60 bg-cream/95 text-[10.5px] shadow-[1px_1px_0_#242938] transition active:translate-y-0.5 active:bg-gold/40"
             >
               🔍
             </button>
-            <svg viewBox="0 0 36 56" preserveAspectRatio="xMidYMax meet" class="pixel-art absolute inset-0 h-full w-full p-1">
+            <svg viewBox="0 0 36 56" preserveAspectRatio="xMidYMax meet" class="pixel-art absolute inset-0 h-full w-full p-0.5">
               ${buildMingyuPixelSVG(appState.character, combo)}
             </svg>
           </div>
 
-          <!-- 컬러·재질·베이스 + 선택 이유 -->
-          <div class="flex shrink-0 flex-wrap items-center gap-1 text-[8px] font-extrabold">
-            <span class="rounded bg-parchment px-1 py-0.5 text-accent">색 ${ev.colorScore}</span>
-            <span class="rounded bg-parchment px-1 py-0.5 text-emerald-700">재 ${ev.matScore}</span>
-            <span class="rounded bg-parchment px-1 py-0.5 text-ink/80">베 ${ev.baseScore}</span>
-          </div>
-          <p class="mt-0.5 shrink-0 truncate text-[9px] font-bold leading-tight text-ink/80">${reason}</p>
-
-          <!-- 상의/하의/신발 -->
-          <div class="mt-1 w-full shrink-0 space-y-0.5 border-t border-ink/15 pt-1 text-[9px] font-bold leading-tight text-ink">
+          <!-- 하단 상의/하의/신발 컴팩트 3줄 -->
+          <div class="w-full shrink-0 space-y-0.5 pt-0.5 text-[8.5px] font-bold leading-tight text-ink">
             <div class="truncate"><span class="text-ink/50">상</span> ${combo.top.shortName}</div>
             <div class="truncate"><span class="text-ink/50">하</span> ${combo.bottom.shortName}</div>
             <div class="truncate"><span class="text-ink/50">신</span> ${combo.shoe.shortName}</div>
